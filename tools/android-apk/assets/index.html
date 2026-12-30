@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hải Tặc Tí Hon Mobile</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #091524; color: #f8fafc; font-family: system-ui, -apple-system, Roboto, sans-serif; touch-action: none; }
+    #app { position: relative; width: 100%; height: 100%; }
+    #canvas { width: 100%; height: 100%; display: block; }
+    .hud-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 10; }
+    .panel { pointer-events: auto; background: rgba(9, 21, 36, 0.86); border: 1px solid rgba(148, 163, 184, 0.38); border-radius: 12px; padding: 7px 10px; font-size: 12px; }
+    .bar { width: 145px; height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 3px; position: relative; }
+    .fill { height: 100%; transition: width .2s; }
+    .hp { background: linear-gradient(90deg, #dc2626, #f87171); }
+    .mp { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .bar span { position: absolute; inset: 0; font-size: 9px; line-height: 12px; text-align: center; font-weight: 800; text-shadow: 0 1px 2px #000; }
+    .money { display: flex; gap: 8px; margin-top: 4px; font-size: 11px; font-weight: 700; flex-wrap: wrap; }
+    .beri { color: #facc15; }
+    .ruby { color: #fb7185; }
+    .bag { color: #38bdf8; }
+    .buff-row { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; max-width: 240px; }
+    .buff-tag { background: rgba(245, 158, 11, 0.25); border: 1px solid #f59e0b; color: #fde68a; border-radius: 6px; padding: 1px 5px; font-size: 10px; font-weight: 700; }
+    .controls { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 10; }
+    .dpad { pointer-events: auto; display: grid; grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; gap: 5px; }
+    .dpad button { border-radius: 14px; border: 1px solid rgba(255,255,255,0.3); background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 18px; font-weight: 800; touch-action: none; }
+    .dpad button:active { background: #2563eb; }
+    .actions { pointer-events: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .act { min-width: 82px; height: 46px; border: 1px solid rgba(255,255,255,0.32); border-radius: 14px; color: #fff; font-weight: 800; font-size: 12px; padding: 0 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
+    .act:active { transform: scale(0.94); }
+    .act-buff { grid-column: span 2; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #111827; }
+    .act-atk { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .act-s1 { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+    .act-s2 { background: linear-gradient(135deg, #7c3aed, #9333ea); }
+    .act-map { background: linear-gradient(135deg, #059669, #10b981); }
+    .toast { position: absolute; top: 82px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.94); border: 1px solid #fbbf24; color: #fef3c7; border-radius: 10px; padding: 7px 14px; font-size: 12px; font-weight: 700; z-index: 30; max-width: 86%; text-align: center; pointer-events: none; }
+    .backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
+    .modal { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 16px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+    .modal h2 { margin: 0 0 6px; font-size: 16px; color: #fde047; }
+    .modal p { margin: 0 0 10px; font-size: 12px; color: #cbd5e1; white-space: pre-line; line-height: 1.45; }
+    .btn { width: 100%; border: 0; border-radius: 10px; padding: 10px 12px; font-weight: 800; font-size: 13px; color: #fff; background: #2563eb; margin-bottom: 7px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111827; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; }
+    .menu-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .menu-btn.hi { background: linear-gradient(90deg, #b45309, #d97706); border-color: #fde047; color: #fef9c3; }
+    .field { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid #334155; background: #020617; color: #fff; font-size: 13px; margin-bottom: 8px; }
+    .cls-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .cls-btn { padding: 7px 3px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 11px; font-weight: 700; }
+    .cls-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="canvas"></canvas>
+
+    <div class="hud-top">
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <strong id="hudName">LuffyMobile</strong>
+          <span id="hudLv" style="background:#f59e0b;color:#111827;padding:1px 6px;border-radius:999px;font-weight:800;font-size:11px;">Lv.1</span>
+          <span id="hudMode" style="background:#059669;color:#fff;padding:1px 6px;border-radius:999px;font-weight:700;font-size:10px;">Offline</span>
+        </div>
+        <div class="bar"><div id="hpFill" class="fill hp" style="width:100%"></div><span id="hpText">HP 1,000 / 1,000</span></div>
+        <div class="bar"><div id="mpFill" class="fill mp" style="width:100%"></div><span id="mpText">MP 500 / 500</span></div>
+        <div class="money">
+          <span class="beri">🪙 <span id="hudBeri">10,000</span></span>
+          <span class="ruby">💎 <span id="hudRuby">500</span></span>
+          <span class="bag">🎒 <span id="hudBag">60</span>/<span id="hudBox">60</span></span>
+        </div>
+        <div id="buffRow" class="buff-row"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:auto;">
+        <div class="panel" style="text-align:right;">
+          <div id="hudMap" style="font-weight:800;color:#fde047;">Làng Cối Xay Gió</div>
+          <div id="hudStats" style="font-size:11px;color:#94a3b8;">⚔️ 120 · 🛡️ 60 · 💥 5%</div>
+        </div>
+        <button id="btnModeSwitch" class="panel" style="color:#93c5fd;font-weight:700;font-size:11px;">🌐 Đổi chế độ / Server</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="controls">
+      <div class="dpad">
+        <div></div><button data-dir="up">▲</button><div></div>
+        <button data-dir="left">◀</button><button data-dir="stop">●</button><button data-dir="right">▶</button>
+        <div></div><button data-dir="down">▼</button><div></div>
+      </div>
+      <div class="actions">
+        <button id="btnThanBuff" class="act act-buff">⚡ NPC Thần Buff</button>
+        <button id="btnAttack" class="act act-atk">⚔️ Đánh</button>
+        <button id="btnSkill1" class="act act-s1">🔥 Skill 1</button>
+        <button id="btnSkill2" class="act act-s2">⚡ AoE</button>
+        <button id="btnIslands" class="act act-map">🧭 Đảo</button>
+      </div>
+    </div>
+
+    <!-- Start / Mode Modal -->
+    <div id="startModal" class="backdrop">
+      <div class="modal">
+        <h2>🏴‍☠️ Hải Tặc Tí Hon — Android Mobile</h2>
+        <p>Chọn tên nhân vật & hệ phái, sau đó bấm <strong>Chơi Ngay</strong> (chạy trực tiếp trên máy Android, có đủ NPC Thần Buff 8 tính năng & đánh quái), hoặc kết nối tới <strong>Server Java HTTH</strong> qua LAN/VPS.</p>
+        <input id="inpName" class="field" maxlength="10" value="htth2026" placeholder="Tên nhân vật (6-10 ký tự)" />
+        <div class="cls-grid" id="clsGrid">
+          <button class="cls-btn active" data-c="1">🥊 Võ Sĩ</button>
+          <button class="cls-btn" data-c="2">⚔️ Kiếm</button>
+          <button class="cls-btn" data-c="3">🍳 Bếp</button>
+          <button class="cls-btn" data-c="4">🌩️ Tiêu</button>
+          <button class="cls-btn" data-c="5">🔫 Súng</button>
+        </div>
+        <button id="btnPlayOffline" class="btn btn-gold">⚡ Chơi Ngay Trên Android (Full NPC Thần Buff)</button>
+        <div style="border-top:1px solid #1e293b;margin:8px 0;padding-top:8px;">
+          <input id="inpServer" class="field" placeholder="WS Server Java (VD: ws://192.168.1.10:8080/ws)" />
+          <button id="btnPlayOnline" class="btn btn-green">🌐 Kết Nối Server Java HTTH Thật</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NPC Menu Modal -->
+    <div id="npcModal" class="backdrop hidden">
+      <div class="modal">
+        <h2 id="npcTitle">⚡ NPC Thần Buff</h2>
+        <div id="npcBody"></div>
+        <button id="btnCloseNpc" class="btn btn-dark" style="margin-top:4px;margin-bottom:0;">Đóng</button>
+      </div>
+    </div>
+
+    <!-- Notice Modal -->
+    <div id="noticeModal" class="backdrop hidden">
+      <div class="modal">
+        <h2 id="noticeTitle">Thông Báo</h2>
+        <p id="noticeText"></p>
+        <button id="btnCloseNotice" class="btn btn-gold" style="margin-bottom:0;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const ISLANDS = [
+      { id: 0, name: 'Bãi biển hoang sơ', sky: '#38bdf8', sand: '#eab676', mob: 'Cua Biển', mobHp: 450 },
+      { id: 1, name: 'Làng Cối Xay Gió', sky: '#60a5fa', sand: '#86efac', mob: 'Sơn Tặc', mobHp: 1200 },
+      { id: 9, name: 'Thị trấn Vỏ Sò', sky: '#0ea5e9', sand: '#fde68a', mob: 'Lính Hải Quân', mobHp: 5000 },
+      { id: 17, name: 'Thị trấn Orange', sky: '#fb923c', sand: '#fed7aa', mob: 'Băng Buggy', mobHp: 15000 },
+      { id: 25, name: 'Làng Syrup', sky: '#38bdf8', sand: '#bef264', mob: 'Mèo Đen', mobHp: 24000 },
+      { id: 33, name: 'Nhà hàng Baratie', sky: '#0284c7', sand: '#fcd34d', mob: 'Hải Tặc Krieg', mobHp: 38000 },
+      { id: 41, name: 'Làng Hạt Dẻ', sky: '#22d3ee', sand: '#bbf7d0', mob: 'Người Cá Arlong', mobHp: 52000 },
+      { id: 49, name: 'Thị trấn Khởi Đầu', sky: '#818cf8', sand: '#cbd5e1', mob: 'Hải Quân Smoker', mobHp: 68000 },
+      { id: 79, name: 'Đảo Little Garden', sky: '#34d399', sand: '#a7f3d0', mob: 'Khủng Long Cổ Đại', mobHp: 95000 }
+    ];
+
+    const CLASSES = {
+      1: { name: 'Võ Sĩ', color: '#ef4444', s1: 'Đấm Cao Su', s2: 'Bão Liên Hoàn' },
+      2: { name: 'Kiếm Khách', color: '#22c55e', s1: 'Tam Kiếm', s2: 'Long Quyển' },
+      3: { name: 'Đầu Bếp', color: '#f59e0b', s1: 'Cước Lửa', s2: 'Liên Hoàn Cước' },
+      4: { name: 'Hoa Tiêu', color: '#a855f7', s1: 'Sấm Sét', s2: 'Bão Lốc' },
+      5: { name: 'Xạ Thủ', color: '#38bdf8', s1: 'Hỏa Tinh', s2: 'Mưa Tên Lửa' }
+    };
+
+    const state = {
+      mode: 'offline',
+      ws: null,
+      inWorld: false,
+      islandIdx: 1,
+      mapId: 1,
+      mapName: 'Làng Cối Xay Gió',
+      player: {
+        name: 'htth2026', clazz: 1, level: 1, hp: 1000, hpMax: 1000, mp: 500, mpMax: 500,
+        beri: 10000, ruby: 500, maxBag: 60, maxBox: 60,
+        atk: 120, def: 60, crit: 5, skillLv: 1, pointAttr: 10, pointSkill: 2,
+        x: 260, y: 220, buffs: []
+      },
+      npcs: [{ id: -200, name: '⚡ Thần Buff', x: 150, y: 215 }],
+      mobs: [],
+      floats: [],
+      effects: [],
+      dir: { dx: 0, dy: 0 },
+      targetPos: null,
+      lastMoveSent: 0
+    };
+
+    function spawnMobs() {
+      const isl = ISLANDS[state.islandIdx] || ISLANDS[1];
+      state.mobs = [0, 1, 2].map((i) => ({
+        id: i, name: isl.mob, x: 420 + i * 115, y: 190 + (i % 2) * 52,
+        hp: isl.mobHp, hpMax: isl.mobHp, alive: true, respawnAt: 0
+      }));
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function showNotice(title, text) {
+      document.getElementById('noticeTitle').textContent = title || 'Thông Báo';
+      document.getElementById('noticeText').textContent = text || '';
+      document.getElementById('noticeModal').classList.remove('hidden');
+      if ((text || '').includes('BUFF FULL') || (text || '').includes('Buff Chiến Đấu')) {
+        state.player.buffs = ['Full Chỉ Số 24h', 'x2 EXP', 'x3 Skill', 'Chống PK'];
+        updateHud();
+      }
+    }
+
+    function updateHud() {
+      const p = state.player;
+      const c = CLASSES[p.clazz] || CLASSES[1];
+      document.getElementById('hudName').textContent = `${p.name} (${c.name})`;
+      document.getElementById('hudLv').textContent = `Lv.${p.level}`;
+      document.getElementById('hudMode').textContent = state.mode === 'online' ? 'Server Java' : 'Offline';
+      document.getElementById('hudMode').style.background = state.mode === 'online' ? '#2563eb' : '#059669';
+      document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, Math.round(p.hp / Math.max(1, p.hpMax) * 100)))}%`;
+      document.getElementById('mpFill').style.width = `${Math.max(0, Math.min(100, Math.round(p.mp / Math.max(1, p.mpMax) * 100)))}%`;
+      document.getElementById('hpText').textContent = `HP ${p.hp.toLocaleString('vi-VN')} / ${p.hpMax.toLocaleString('vi-VN')}`;
+      document.getElementById('mpText').textContent = `MP ${p.mp.toLocaleString('vi-VN')} / ${p.mpMax.toLocaleString('vi-VN')}`;
+      document.getElementById('hudBeri').textContent = p.beri.toLocaleString('vi-VN');
+      document.getElementById('hudRuby').textContent = p.ruby.toLocaleString('vi-VN');
+      document.getElementById('hudBag').textContent = p.maxBag;
+      document.getElementById('hudBox').textContent = p.maxBox;
+      document.getElementById('hudMap').textContent = state.mapName;
+      document.getElementById('hudStats').textContent = `⚔️ ${p.atk.toLocaleString('vi-VN')} · 🛡️ ${p.def.toLocaleString('vi-VN')} · 💥 ${p.crit}%`;
+      document.getElementById('btnSkill1').textContent = `🔥 ${c.s1}`;
+      document.getElementById('btnSkill2').textContent = `⚡ ${c.s2}`;
+      const br = document.getElementById('buffRow');
+      br.innerHTML = '';
+      for (const b of p.buffs) {
+        const s = document.createElement('span');
+        s.className = 'buff-tag';
+        s.textContent = b;
+        br.appendChild(s);
+      }
+    }
+
+    function applyOfflineCombatBuffs() {
+      const p = state.player;
+      p.atk = Math.max(p.atk, 10000 + p.level * 180);
+      p.def = Math.max(p.def, 10000 + p.level * 120);
+      p.crit = 85;
+      p.hpMax = Math.max(p.hpMax, 102000 + p.level * 1500);
+      p.mpMax = Math.max(p.mpMax, 101000 + p.level * 800);
+      p.hp = p.hpMax;
+      p.mp = p.mpMax;
+      p.buffs = ['Công/Thủ +100%', 'Crit 85%', 'x2 EXP', 'x3 Skill', 'Chống PK 24h'];
+    }
+
+    function openOfflineBuffMenu() {
+      document.getElementById('npcTitle').textContent = '⚡ Thần Buff (Full Hỗ Trợ)';
+      const body = document.getElementById('npcBody');
+      const items = [
+        { hi: true, text: '⚡ Buff Full Tất Cả (All-in-One)', run: () => {
+          const p = state.player;
+          p.beri += 100000000; p.ruby += 1000000;
+          if (p.level < 50) p.level = 50;
+          p.pointAttr += 500; p.pointSkill += 50;
+          p.skillLv = 20; p.maxBag = 235; p.maxBox = 230;
+          applyOfflineCombatBuffs();
+          closeNpc(); updateHud();
+          toast('BUFF FULL THÀNH CÔNG! Full chỉ số + 100M Beri + 1M Ruby + Lv50 + Max Skill + Túi 235/230!');
+        }},
+        { text: '🪙 Nhận 100M Beri + 1M Ruby', run: () => {
+          state.player.beri += 100000000; state.player.ruby += 1000000;
+          closeNpc(); updateHud(); toast('+100.000.000 Beri & +1.000.000 Ruby!');
+        }},
+        { text: '⬆️ Tăng Cấp & Tiềm Năng (+10 / +30 / Lv 100)', run: openOfflineLevelMenu },
+        { text: '🔥 Mở & Nâng Max Toàn Bộ Kỹ Năng', run: () => {
+          state.player.skillLv = 20; state.player.atk += 1500;
+          closeNpc(); updateHud(); toast('Đã mở khóa & nâng tối đa toàn bộ kỹ năng!');
+        }},
+        { text: '🎒 Mở Full Túi (235) & Rương (230)', run: () => {
+          state.player.maxBag = 235; state.player.maxBox = 230;
+          closeNpc(); updateHud(); toast('Đã mở full Hành trang 235 & Rương 230!');
+        }},
+        { text: '🛡️ Buff Chỉ Số Chiến Đấu & x2 EXP (24h)', run: () => {
+          applyOfflineCombatBuffs();
+          closeNpc(); updateHud(); toast('Đã kích hoạt toàn bộ Buff Chiến Đấu + x2 EXP + Chống PK 24h!');
+        }},
+        { text: '❤️ Hồi Đầy HP / MP & Xóa Trạng Thái Xấu', run: () => {
+          state.player.hp = state.player.hpMax; state.player.mp = state.player.mpMax;
+          closeNpc(); updateHud(); toast('Đã hồi đầy 100% HP/MP!');
+        }},
+        { text: '🧭 Dịch Chuyển Nhanh Các Đảo', run: openOfflineTeleportMenu }
+      ];
+      body.innerHTML = '';
+      for (const it of items) {
+        const b = document.createElement('button');
+        b.className = 'menu-btn' + (it.hi ? ' hi' : '');
+        b.textContent = it.text;
+        b.onclick = it.run;
+        body.appendChild(b);
+      }
+      document.getElementById('npcModal').classList.remove('hidden');
+    }
+
+    function openOfflineLevelMenu() {
+      document.getElementById('npcTitle').textContent = '⬆️ Tăng Cấp & Tiềm Năng';
+      const body = document.getElementById('npcBody');
+      body.innerHTML = '';
+      [
+        ['Tăng +10 Level', () => { state.player.level = Math.min(100, state.player.level + 10); state.player.atk += 900; state.player.hpMax += 4000; state.player.hp = state.player.hpMax; }],
+        ['Tăng +30 Level', () => { state.player.level = Math.min(100, state.player.level + 30); state.player.atk += 2700; state.player.hpMax += 12000; state.player.hp = state.player.hpMax; }],
+        ['Lên thẳng Level 100', () => { state.player.level = 100; state.player.atk = Math.max(state.player.atk, 20000); state.player.hpMax = Math.max(state.player.hpMax, 180000); state.player.hp = state.player.hpMax; }],
+        ['Cộng +500 Tiềm năng & +50 Điểm kỹ năng', () => { state.player.pointAttr += 500; state.player.pointSkill += 50; state.player.atk += 1200; }],
+        ['← Quay lại', null]
+      ].forEach(([label, fn]) => {
+        const b = document.createElement('button');
+        b.className = 'menu-btn';
+        b.textContent = label;
+        b.onclick = () => { if (!fn) return openOfflineBuffMenu(); fn(); closeNpc(); updateHud(); toast(`Đã đạt Level ${state.player.level}!`); };
+        body.appendChild(b);
+      });
+    }
+
+    function openOfflineTeleportMenu() {
+      document.getElementById('npcTitle').textContent = '🧭 Dịch Chuyển Nhanh 9 Đảo';
+      const body = document.getElementById('npcBody');
+      body.innerHTML = '';
+      ISLANDS.forEach((isl, idx) => {
+        const b = document.createElement('button');
+        b.className = 'menu-btn';
+        b.textContent = `🏝️ ${isl.name} (Quái: ${isl.mob})`;
+        b.onclick = () => {
+          state.islandIdx = idx;
+          state.mapId = isl.id;
+          state.mapName = isl.name;
+          state.player.x = 240; state.player.y = 220;
+          spawnMobs(); closeNpc(); updateHud(); toast(`Đã tới ${isl.name}!`);
+        };
+        body.appendChild(b);
+      });
+      document.getElementById('npcModal').classList.remove('hidden');
+    }
+
+    function closeNpc() { document.getElementById('npcModal').classList.add('hidden'); }
+
+    function sendWs(obj) {
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) state.ws.send(JSON.stringify(obj));
+    }
+
+    function connectOnline(wsUrl) {
+      if (!wsUrl) return showNotice('Thiếu địa chỉ Server', 'Nhập địa chỉ WebSocket bridge (VD: ws://192.168.1.10:8080/ws) hoặc bấm Chơi Ngay Offline.');
+      try {
+        if (state.ws) state.ws.close();
+        const ws = new WebSocket(wsUrl);
+        state.ws = ws;
+        state.mode = 'online';
+        toast('Đang kết nối Server Java HTTH...');
+        ws.onopen = () => sendWs({ type: 'login', guest: true });
+        ws.onerror = () => showNotice('Lỗi kết nối', 'Không nối được ' + wsUrl + '. Hãy kiểm tra server Java + node tools/web/server.mjs hoặc chơi Offline.');
+        ws.onmessage = (ev) => {
+          const m = JSON.parse(ev.data);
+          if (m.type === 'login_ok') {
+            if (m.chars && m.chars.length) sendWs({ type: 'select_char', index: 0 });
+            else sendWs({ type: 'create_char', name: state.player.name, clazz: state.player.clazz });
+          } else if (m.type === 'char_list' && m.chars.length && !state.inWorld) {
+            sendWs({ type: 'select_char', index: 0 });
+          } else if (m.type === 'map') {
+            state.inWorld = true;
+            document.getElementById('startModal').classList.add('hidden');
+            state.mapId = m.mapId;
+            state.mapName = m.mapName;
+            state.player.x = m.x || 260;
+            state.player.y = m.y || 210;
+            state.player.hp = m.hp; state.player.hpMax = m.hpMax;
+            state.player.mp = m.mp; state.player.mpMax = m.mpMax;
+            state.mobs = [];
+            updateHud();
+            toast(`Đã vào ${m.mapName} (Server Java thật)!`);
+          } else if (m.type === 'npcs') {
+            state.npcs = m.npcs || [];
+          } else if (m.type === 'player_stats') {
+            Object.assign(state.player, { name: m.name, clazz: m.clazz, level: m.level, hp: m.hp, hpMax: m.hpMax, mp: m.mp, mpMax: m.mpMax });
+            updateHud();
+          } else if (m.type === 'currency') {
+            state.player.beri = m.beri; state.player.ruby = m.ruby; updateHud();
+          } else if (m.type === 'storage') {
+            if (m.maxBag) state.player.maxBag = m.maxBag;
+            if (m.maxBox) state.player.maxBox = m.maxBox;
+            updateHud();
+          } else if (m.type === 'npc_menu') {
+            document.getElementById('npcTitle').textContent = m.title || `NPC #${m.npcId}`;
+            const body = document.getElementById('npcBody');
+            body.innerHTML = '';
+            for (const opt of m.options) {
+              const b = document.createElement('button');
+              b.className = 'menu-btn' + (opt.index === 0 && m.npcId === -200 ? ' hi' : '');
+              b.textContent = opt.text;
+              b.onclick = () => { closeNpc(); sendWs({ type: 'select_menu', npcId: m.npcId, idMenu: m.idMenu, index: opt.index }); };
+              body.appendChild(b);
+            }
+            document.getElementById('npcModal').classList.remove('hidden');
+          } else if (m.type === 'notice') {
+            showNotice(m.title, m.text);
+          } else if (m.type === 'error') {
+            showNotice('Lỗi Server', m.message);
+          }
+        };
+      } catch (e) {
+        showNotice('Lỗi URL', e.message);
+      }
+    }
+
+    function attack(mult = 1, aoe = false, mpCost = 0) {
+      if (state.mode === 'online') {
+        toast('Chế độ Online đang đồng bộ vị trí & NPC Thần Buff với Server Java!');
+        return;
+      }
+      const p = state.player;
+      if (p.mp < mpCost) { toast('Thiếu MP! Bấm NPC Thần Buff để hồi đầy.'); return; }
+      p.mp = Math.max(0, p.mp - mpCost);
+      const alive = state.mobs.filter((m) => m.alive);
+      if (!alive.length) return;
+      const targets = aoe ? alive : [alive.reduce((a, b) => Math.hypot(a.x - p.x, a.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? a : b)];
+      for (const m of targets) {
+        const crit = Math.random() * 100 < p.crit;
+        const dmg = Math.round(p.atk * mult * (0.9 + Math.random() * 0.25) * (crit ? 2 : 1));
+        m.hp -= dmg;
+        state.effects.push({ x: m.x, y: m.y - 16, r: aoe ? 42 : 24, born: performance.now(), color: crit ? '#facc15' : '#ef4444' });
+        state.floats.push({ x: m.x, y: m.y - 42, text: `${crit ? '💥 ' : ''}-${dmg.toLocaleString('vi-VN')}`, color: crit ? '#facc15' : '#f87171', born: performance.now() });
+        if (m.hp <= 0) {
+          m.alive = false;
+          m.respawnAt = performance.now() + 2800;
+          const gain = 600 * (p.buffs.length ? 2 : 1) * (state.islandIdx + 1);
+          p.beri += gain;
+          state.floats.push({ x: m.x, y: m.y - 60, text: `+${gain.toLocaleString('vi-VN')} Beri`, color: '#4ade80', born: performance.now() });
+        }
+      }
+      updateHud();
+    }
+
+    // UI events
+    document.querySelectorAll('#clsGrid .cls-btn').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('#clsGrid .cls-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.player.clazz = Number(b.dataset.c);
+      };
+    });
+    document.getElementById('btnPlayOffline').onclick = () => {
+      state.mode = 'offline';
+      state.inWorld = true;
+      state.player.name = (document.getElementById('inpName').value.trim() || 'htth2026').slice(0, 10);
+      state.npcs = [{ id: -200, name: '⚡ Thần Buff', x: 150, y: 215 }];
+      spawnMobs();
+      document.getElementById('startModal').classList.add('hidden');
+      updateHud();
+      toast('Chào mừng! Bấm ⚡ NPC Thần Buff để bật Full Buff ngay.');
+    };
+    document.getElementById('btnPlayOnline').onclick = () => {
+      state.player.name = (document.getElementById('inpName').value.trim() || 'htth2026').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) || 'htth2026';
+      connectOnline(document.getElementById('inpServer').value.trim());
+    };
+    document.getElementById('btnModeSwitch').onclick = () => document.getElementById('startModal').classList.remove('hidden');
+    document.getElementById('btnCloseNpc').onclick = closeNpc;
+    document.getElementById('btnCloseNotice').onclick = () => document.getElementById('noticeModal').classList.add('hidden');
+    document.getElementById('btnThanBuff').onclick = () => {
+      if (state.mode === 'online') sendWs({ type: 'open_npc', npcId: -200 });
+      else openOfflineBuffMenu();
+    };
+    document.getElementById('btnIslands').onclick = () => {
+      if (state.mode === 'online') sendWs({ type: 'select_menu', npcId: -200, idMenu: 0, index: 7 });
+      else openOfflineTeleportMenu();
+    };
+    document.getElementById('btnAttack').onclick = () => attack(1, false, 0);
+    document.getElementById('btnSkill1').onclick = () => attack(2.2 + state.player.skillLv * 0.12, false, 25);
+    document.getElementById('btnSkill2').onclick = () => attack(3.1 + state.player.skillLv * 0.15, true, 50);
+
+    const dirMap = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0], stop: [0, 0] };
+    document.querySelectorAll('.dpad button').forEach((btn) => {
+      const [dx, dy] = dirMap[btn.dataset.dir];
+      const down = (e) => { e.preventDefault(); state.targetPos = null; state.dir = { dx, dy }; };
+      const up = (e) => { e.preventDefault(); state.dir = { dx: 0, dy: 0 }; };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+      btn.addEventListener('pointerleave', up);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.inWorld) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const camX = rect.width / 2 - state.player.x;
+      const camY = rect.height * 0.62 - state.player.y;
+      const wx = sx - camX;
+      const wy = sy - camY;
+      for (const n of state.npcs) {
+        if (Math.hypot(n.x - wx, n.y - wy) < 46) {
+          if (state.mode === 'online') sendWs({ type: 'open_npc', npcId: n.id });
+          else openOfflineBuffMenu();
+          return;
+        }
+      }
+      for (const m of state.mobs) {
+        if (m.alive && Math.hypot(m.x - wx, m.y - wy) < 42) { attack(1.2, false, 0); return; }
+      }
+      state.targetPos = { x: Math.max(40, Math.min(920, wx)), y: Math.max(130, Math.min(310, wy)) };
+      if (state.mode === 'online') sendWs({ type: 'move', x: state.targetPos.x, y: state.targetPos.y });
+    });
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(canvas.clientWidth * dpr);
+      canvas.height = Math.floor(canvas.clientHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function loop(ts) {
+      const p = state.player;
+      if (state.inWorld) {
+        if (state.dir.dx || state.dir.dy) {
+          p.x = Math.max(40, Math.min(920, p.x + state.dir.dx * 3.6));
+          p.y = Math.max(130, Math.min(310, p.y + state.dir.dy * 2.6));
+          if (state.mode === 'online' && ts - state.lastMoveSent > 220) {
+            state.lastMoveSent = ts;
+            sendWs({ type: 'move', x: p.x, y: p.y });
+          }
+        } else if (state.targetPos) {
+          const dx = state.targetPos.x - p.x, dy = state.targetPos.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 4) state.targetPos = null;
+          else { p.x += (dx / d) * 3.6; p.y += (dy / d) * 2.8; }
+        }
+        for (const m of state.mobs) {
+          if (!m.alive && ts >= m.respawnAt) { m.alive = true; m.hp = m.hpMax; }
+        }
+      }
+
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const isl = ISLANDS[state.islandIdx] || ISLANDS[1];
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#0c4a6e');
+      g.addColorStop(0.42, isl.sky);
+      g.addColorStop(0.50, '#0369a1');
+      g.addColorStop(0.55, isl.sand);
+      g.addColorStop(1, '#9a6b35');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const camX = w / 2 - p.x;
+      const camY = h * 0.62 - p.y;
+
+      // Ground strip
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(camX, camY + 125, 980, 190);
+
+      // NPCs
+      for (const n of state.npcs) {
+        const nx = n.x + camX, ny = n.y + camY;
+        const isBuff = n.id === -200;
+        if (isBuff) {
+          ctx.beginPath();
+          ctx.arc(nx, ny - 16, 26 + Math.sin(ts / 200) * 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
+          ctx.fill();
+        }
+        ctx.fillStyle = isBuff ? '#f59e0b' : '#6366f1';
+        ctx.beginPath(); ctx.roundRect(nx - 14, ny - 34, 28, 34, 8); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(nx, ny - 42, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 3;
+        const lbl = isBuff ? '⚡ Thần Buff' : n.name;
+        ctx.strokeText(lbl, nx, ny - 58); ctx.fillStyle = isBuff ? '#fef08a' : '#fff'; ctx.fillText(lbl, nx, ny - 58);
+      }
+
+      // Mobs
+      for (const m of state.mobs) {
+        if (!m.alive) continue;
+        const mx = m.x + camX, my = m.y + camY + Math.sin(ts / 240 + m.id) * 2.5;
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath(); ctx.roundRect(mx - 15, my - 30, 30, 30, 7); ctx.fill();
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath(); ctx.arc(mx, my - 37, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(mx - 24, my - 55, 48, 6);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(mx - 24, my - 55, 48 * Math.max(0, m.hp / m.hpMax), 6);
+        ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 3;
+        ctx.strokeText(m.name, mx, my - 60); ctx.fillStyle = '#fff'; ctx.fillText(m.name, mx, my - 60);
+      }
+
+      // Player
+      const px = p.x + camX, py = p.y + camY;
+      if (p.buffs.length) {
+        ctx.beginPath(); ctx.arc(px, py - 18, 28 + Math.sin(ts / 150) * 4, 0, Math.PI * 2);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.fillStyle = (CLASSES[p.clazz] || CLASSES[1]).color;
+      ctx.beginPath(); ctx.roundRect(px - 14, py - 34, 28, 34, 8); ctx.fill();
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.arc(px, py - 42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.fillRect(px - 16, py - 52, 32, 5);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(px - 10, py - 55, 20, 3);
+      ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 3;
+      ctx.strokeText(`${p.name} [Lv.${p.level}]`, px, py - 61);
+      ctx.fillStyle = '#86efac'; ctx.fillText(`${p.name} [Lv.${p.level}]`, px, py - 61);
+
+      // Effects & floats
+      state.effects = state.effects.filter((ef) => ts - ef.born < 260);
+      for (const ef of state.effects) {
+        const pr = (ts - ef.born) / 260;
+        ctx.beginPath(); ctx.arc(ef.x + camX, ef.y + camY, ef.r * (0.4 + pr * 0.9), 0, Math.PI * 2);
+        ctx.strokeStyle = ef.color; ctx.globalAlpha = 1 - pr; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      state.floats = state.floats.filter((f) => ts - f.born < 900);
+      for (const f of state.floats) {
+        const pr = (ts - f.born) / 900;
+        ctx.globalAlpha = 1 - pr;
+        ctx.font = 'bold 13px system-ui';
+        ctx.strokeText(f.text, f.x + camX, f.y + camY - pr * 34);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x + camX, f.y + camY - pr * 34);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    updateHud();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

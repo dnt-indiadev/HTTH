@@ -1,0 +1,72 @@
+name: Build Unity Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-android
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check project and Unity license secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate native project source
+        run: node tools/unity/verify-project.mjs
+      - name: Require Unity license secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        shell: bash
+        run: |
+          missing=0
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing repository Actions secret: $name. See docs/unity-windows-build.md."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  build:
+    name: Unity 2022.3.27f1 Android APK
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Unity Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: client/unity/Prj_Unity_Htth
+          unityVersion: 2022.3.27f1
+          targetPlatform: Android
+          buildName: HTTH-Meow
+          buildsPath: build
+          buildMethod: MeowAndroidBuild.Build
+          versioning: None
+      - name: Upload Unity Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTTH-Meow-Unity-Android-${{ github.sha }}
+          path: build/Android/*.apk
+          if-no-files-found: error
+          retention-days: 14

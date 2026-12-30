@@ -28,7 +28,8 @@ const maintainedAdditions = new Set([
   'src/main/java/core/LiveContentRepository.java', 'src/main/java/core/LiveContentService.java',
   'src/main/java/client/InventoryExpansion.java',
   'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContent.cs', 'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContent.cs.meta',
-  'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContentPackage.cs', 'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContentPackage.cs.meta'
+  'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContentPackage.cs', 'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContentPackage.cs.meta',
+  'client/unity/Prj_Unity_Htth/Assets/Editor/MeowAndroidBuild.cs', 'client/unity/Prj_Unity_Htth/Assets/Editor/MeowAndroidBuild.cs.meta'
 ]);
 for (const file of maintainedAdditions) assert.ok(tracked.includes(file), `Maintained source file must stay tracked: ${file}`);
 for (const group of ['src', 'data', 'client']) {
