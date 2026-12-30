@@ -1,0 +1,38 @@
+name: Build HTTH Mobile APK
+
+on:
+  push:
+    paths:
+      - 'tools/android-apk/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and sign HTTH Mobile APK
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT_DIR="$(ls -d "$SDK"/build-tools/35.* "$SDK"/build-tools/34.* 2>/dev/null | sort -V | tail -n 1)"
+          PLAT_JAR="$(ls "$SDK"/platforms/android-35/android.jar "$SDK"/platforms/android-34/android.jar 2>/dev/null | head -n 1)"
+          ANDROID_SDK_ROOT="$SDK" BUILD_TOOLS="$BT_DIR" PLATFORM_JAR="$PLAT_JAR" bash tools/android-apk/build-apk.sh
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HTTH-Mobile-v1.0-APK
+          path: build/android-apk/HTTH-Mobile-v1.0.apk
+          if-no-files-found: error
+          retention-days: 30
