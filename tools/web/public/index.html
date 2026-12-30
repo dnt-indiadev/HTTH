@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2744" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Hải Tặc Tí Hon — Web & Android Client</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #091524; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
+    #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+    #gameCanvas { width: 100%; height: 100%; display: block; background: linear-gradient(180deg, #1b6ca8 0%, #3b9ad9 45%, #e5c38b 75%, #c59b5f 100%); }
+    .hud-top { position: absolute; top: env(safe-area-inset-top, 8px); left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; z-index: 10; }
+    .card { pointer-events: auto; background: rgba(10, 22, 40, 0.86); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px; padding: 8px 10px; backdrop-filter: blur(6px); font-size: 12px; }
+    .bar-wrap { width: 150px; height: 11px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 3px; position: relative; }
+    .bar-fill { height: 100%; transition: width 0.2s; }
+    .hp-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
+    .mp-fill { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .bar-text { position: absolute; inset: 0; font-size: 9px; line-height: 11px; text-align: center; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+    .money { display: flex; gap: 8px; margin-top: 5px; font-weight: 700; font-size: 11px; flex-wrap: wrap; }
+    .beri { color: #facc15; }
+    .ruby { color: #fb7185; }
+    .bag { color: #38bdf8; }
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .btn { border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; background: #2563eb; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+    .btn:active { transform: scale(0.95); }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #111827; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-dark { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148,163,184,0.35); }
+    .controls { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 12px)); left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 10; }
+    .dpad { pointer-events: auto; display: grid; grid-template-columns: 46px 46px 46px; grid-template-rows: 46px 46px 46px; gap: 4px; }
+    .dpad button { border-radius: 12px; border: 1px solid rgba(255,255,255,0.28); background: rgba(15, 23, 42, 0.72); color: #fff; font-size: 18px; font-weight: 700; touch-action: none; }
+    .dpad button:active { background: rgba(59, 130, 246, 0.8); }
+    .actions { pointer-events: auto; display: grid; grid-template-columns: repeat(2, auto); gap: 8px; }
+    .act-btn { min-width: 68px; height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.3); font-weight: 800; font-size: 12px; color: #fff; padding: 0 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+    .act-buff { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; grid-column: span 2; }
+    .act-atk { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .act-npc { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal { width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(148,163,184,0.35); border-radius: 16px; padding: 16px; box-shadow: 0 20px 45px rgba(0,0,0,0.6); }
+    .modal h2 { margin: 0 0 8px; font-size: 17px; color: #fde047; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: #cbd5e1; white-space: pre-line; line-height: 1.45; }
+    .menu-list { display: flex; flex-direction: column; gap: 7px; }
+    .menu-item { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.28); background: #1e293b; color: #f8fafc; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .menu-item:hover, .menu-item:active { background: #2563eb; border-color: #60a5fa; }
+    .menu-item.highlight { background: linear-gradient(90deg, #92400e, #b45309); border-color: #fbbf24; color: #fef3c7; }
+    .field { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #020617; color: #fff; font-size: 14px; margin-bottom: 10px; }
+    .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .class-btn { padding: 8px 6px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .class-btn.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .log-box { position: absolute; bottom: 162px; left: 12px; max-width: 280px; pointer-events: none; display: flex; flex-direction: column; gap: 4px; z-index: 9; }
+    .log-line { background: rgba(2,6,23,0.72); padding: 4px 8px; border-radius: 8px; font-size: 11px; color: #e2e8f0; }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .bar-wrap { width: 118px; }
+      .dpad { grid-template-columns: 42px 42px 42px; grid-template-rows: 42px 42px 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <strong id="hudName">Chưa đăng nhập</strong>
+          <span id="hudLv" style="background:#f59e0b;color:#111827;padding:1px 6px;border-radius:999px;font-weight:800;font-size:11px;">Lv.1</span>
+        </div>
+        <div class="bar-wrap"><div id="hpFill" class="bar-fill hp-fill" style="width:100%"></div><div id="hpText" class="bar-text">HP --/--</div></div>
+        <div class="bar-wrap"><div id="mpFill" class="bar-fill mp-fill" style="width:100%"></div><div id="mpText" class="bar-text">MP --/--</div></div>
+        <div class="money">
+          <span class="beri">🪙 <span id="hudBeri">0</span></span>
+          <span class="ruby">💎 <span id="hudRuby">0</span></span>
+          <span class="bag">🎒 <span id="hudBag">60</span>/<span id="hudBox">60</span></span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="card" style="text-align:right;">
+          <div id="hudMap" style="font-weight:800;color:#fde047;">Bãi biển hoang sơ</div>
+          <div id="hudStatus" style="font-size:11px;color:#94a3b8;">Đang kết nối server...</div>
+        </div>
+        <button id="btnFullscreen" class="btn btn-dark" style="padding:6px 10px;font-size:11px;">⛶ Toàn màn hình</button>
+      </div>
+    </div>
+
+    <div id="logBox" class="log-box"></div>
+
+    <div class="controls">
+      <div class="dpad">
+        <div></div><button data-dir="up">▲</button><div></div>
+        <button data-dir="left">◀</button><button data-dir="center">●</button><button data-dir="right">▶</button>
+        <div></div><button data-dir="down">▼</button><div></div>
+      </div>
+      <div class="actions">
+        <button id="btnThanBuff" class="act-btn act-buff">⚡ NPC Thần Buff</button>
+        <button id="btnNearNpc" class="act-btn act-npc">💬 Nói chuyện</button>
+        <button id="btnTeleport" class="act-btn act-atk">🧭 Đảo</button>
+      </div>
+    </div>
+
+    <div id="loginModal" class="modal-backdrop">
+      <div class="modal">
+        <h2>🏴‍☠️ Hải Tặc Tí Hon — Web & Android</h2>
+        <p>Kết nối trực tiếp tới Server Java HTTH thật (cổng 2239). Chọn chơi nhanh hoặc nhập tài khoản để vào game ngay!</p>
+        <div id="loginStep">
+          <button id="btnGuestPlay" class="btn btn-gold" style="width:100%;padding:12px;font-size:14px;margin-bottom:10px;">⚡ Chơi Ngay (Tạo Tài Khoản Nhanh)</button>
+          <input id="inpUser" class="field" placeholder="Tên đăng nhập (tùy chọn)" autocomplete="username" />
+          <input id="inpPass" class="field" type="password" placeholder="Mật khẩu" autocomplete="current-password" />
+          <button id="btnLogin" class="btn" style="width:100%;padding:10px;">Đăng nhập tài khoản có sẵn</button>
+        </div>
+        <div id="createStep" class="hidden">
+          <p style="color:#86efac;font-weight:700;">Đăng nhập thành công! Tạo nhân vật hải tặc của bạn:</p>
+          <input id="inpCharName" class="field" maxlength="10" placeholder="Tên nhân vật (6-10 ký tự không dấu)" />
+          <div class="class-grid" id="classGrid">
+            <button class="class-btn active" data-clazz="1">🥊 Võ Sĩ</button>
+            <button class="class-btn" data-clazz="2">⚔️ Kiếm Khách</button>
+            <button class="class-btn" data-clazz="3">🍳 Đầu Bếp</button>
+            <button class="class-btn" data-clazz="4">🌩️ Hoa Tiêu</button>
+            <button class="class-btn" data-clazz="5">🔫 Xạ Thủ</button>
+          </div>
+          <button id="btnCreateChar" class="btn btn-green" style="width:100%;padding:12px;font-size:14px;">🚀 Vào Thế Giới Hải Tặc</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="npcModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h2 id="npcModalTitle">NPC</h2>
+        <div id="npcMenuList" class="menu-list"></div>
+        <button id="btnCloseNpc" class="btn btn-dark" style="width:100%;margin-top:10px;">Đóng</button>
+      </div>
+    </div>
+
+    <div id="noticeModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h2 id="noticeTitle">Thông Báo</h2>
+        <p id="noticeText"></p>
+        <button id="btnCloseNotice" class="btn btn-gold" style="width:100%;">OK</button>
+      </div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

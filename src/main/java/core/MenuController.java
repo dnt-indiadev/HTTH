@@ -35,6 +35,10 @@ public class MenuController {
                 return;
             }
             switch (type) {
+                case BuffNpcService.NPC_ID: {
+                    BuffNpcService.sendMainMenu(p);
+                    break;
+                }
                 case -140: {
                     send_dynamic_menu(p, type, "WIPPER", new String[]{"Chế tạo DIAL", "Thử thách vệ thần"},
                             null);
@@ -453,6 +457,8 @@ public class MenuController {
 
     private static String get_name_npc(int type) {
         switch (type) {
+            case BuffNpcService.NPC_ID:
+                return "Thần Buff";
             case -145:
                 return "Icebug";
             case -122:
@@ -541,6 +547,18 @@ public class MenuController {
             // System.out.println("idMenu " + idMenu);
             // System.out.println("index " + index);
             switch (idNPC) {
+                case BuffNpcService.NPC_ID: {
+                    BuffNpcService.handleMainMenu(p, index);
+                    break;
+                }
+                case BuffNpcService.SUBMENU_LEVEL_ID: {
+                    BuffNpcService.handleLevelSubmenu(p, index);
+                    break;
+                }
+                case BuffNpcService.SUBMENU_TELEPORT_ID: {
+                    BuffNpcService.handleTeleportSubmenu(p, index);
+                    break;
+                }
                 case 976: {
                     if (p.data_yesno != null && p.data_yesno.length == 1 && p.data_yesno[0] == 976) {
                         if (p.item.total_item_bag_by_id(4, 1002) > 0) {

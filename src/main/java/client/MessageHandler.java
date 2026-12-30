@@ -824,8 +824,8 @@ public class MessageHandler {
             Service.Wanted(conn.p, true);
             Clan.send_info(conn.p, true);
             conn.p.item.update_assets_Inventory(true);
-            Chat.send_chat(conn.p, "Tin đến", "Đụ Má Mọi Người Đến Với Hải Tặc Mieow:\n" + "Chúc mọi người Chơi Game Đéo Vui Vẻ ^.^", true);
-            Chat.send_chat(conn.p, "Thông báo", "Server không có boss !!\n" + "Giftcode: Vui lòng xem trong box chat zalo", true);
+            Chat.send_chat(conn.p, "Tin đến", "Chào mừng bạn đến với Hải Tặc Tí Hon!\n" + "Gặp NPC Thần Buff tại Bãi biển / Làng Cối Xay Gió để nhận full buff hỗ trợ.", true);
+            Chat.send_chat(conn.p, "Thông báo", "Chúc bạn chơi game vui vẻ!", true);
         }
     }
 }

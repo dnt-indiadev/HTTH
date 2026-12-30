@@ -230,6 +230,7 @@ public class Manager {
                     }
                     map_temp.npcs.add(npc);
                 }
+                BuffNpcService.attachToMap(map_temp);
                 js_npc.clear();
                 js_npc = (JSONArray) JSONValue.parse(rs.getString("boat"));
                 map_temp.list_boat = new ArrayList<>();
