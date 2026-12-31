@@ -22,6 +22,9 @@ public static class MeowAndroidBuild
 
         EditorUserBuildSettings.buildAppBundle = false;
         PlayerSettings.Android.useCustomKeystore = false;
+        PlayerSettings.Android.forceInternetPermission = true;
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
 
         string outputDirectory = Path.GetDirectoryName(Path.GetFullPath(output));
         Directory.CreateDirectory(outputDirectory);

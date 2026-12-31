@@ -319,9 +319,12 @@ public class LoginScreen : MainScreen
 			{
 				mVector2.addElement(cmdExitGame);
 			}
-			if (GameScreen.isIP_Local)
+			if (GameScreen.isIP_Local || Application.platform == RuntimePlatform.Android)
 			{
 				mVector2.addElement(new iCommand("NHAP IP", 8, this));
+			}
+			if (GameScreen.isIP_Local)
+			{
 				mVector2.addElement(new iCommand("VŨ ĐỆ 146 port 23", 17, this));
 			}
 			if (GameCanvas.strIP.Length > 0)
@@ -539,13 +542,17 @@ public class LoginScreen : MainScreen
 
 	private void saveIP_New()
 	{
+		GameCanvas.strIP = GameCanvas.strIP.Trim().Replace(":", "-");
 		if (GameCanvas.strIP.Length == 0)
 		{
 			GameMidlet.delRMS("Main_IPNEW");
 			return;
 		}
 		string[] array = mFont.split(GameCanvas.strIP, "-");
-		GameCanvas.Start_Normal_Only_CmdClose_DiaLog("IP:" + array[0] + "\nPORT:" + array[1]);
+		string host = array[0].Trim();
+		string port = (array.Length >= 2 && array[1].Trim().Length > 0) ? array[1].Trim() : "2239";
+		GameCanvas.strIP = host + "-" + port;
+		GameCanvas.Start_Normal_Only_CmdClose_DiaLog("IP:" + host + "\nPORT:" + port);
 		ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 		DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
 		try

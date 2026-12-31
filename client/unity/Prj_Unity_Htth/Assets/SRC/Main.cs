@@ -86,6 +86,9 @@ private void Start()
 			mainThreadName = Thread.CurrentThread.Name;
 			if(Application.platform is RuntimePlatform.Android || Application.platform is RuntimePlatform.IPhonePlayer){
 				GameMidlet.isPC = false;
+				if(Application.platform is RuntimePlatform.Android){
+					GameMidlet.DEVICE = GameMidlet.ANDROID;
+				}
 				if(Application.platform is RuntimePlatform.IPhonePlayer){
 					IphoneVersionApp = true;
 				}

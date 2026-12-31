@@ -606,95 +606,132 @@ public class GameCanvas : MotherCanvas, IActionListener
 		return instance;
 	}
 
+	public static string getDefaultServerHost()
+	{
+		return (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android) ? "192.168.100.190" : "127.0.0.1";
+	}
+
+	private static void resolveCustomEndpoint(ref string host, ref int port)
+	{
+		if (string.IsNullOrEmpty(strIP))
+		{
+			sbyte[] saved = GameMidlet.loadRMS("Main_IPNEW");
+			if (saved != null)
+			{
+				try
+				{
+					ByteArrayInputStream bis = new ByteArrayInputStream(saved);
+					DataInputStream dis = new DataInputStream(bis);
+					strIP = dis.readUTF();
+					dis.close();
+				}
+				catch (Exception)
+				{
+				}
+			}
+		}
+		if (string.IsNullOrEmpty(strIP))
+		{
+			return;
+		}
+		string raw = strIP.Trim();
+		if (raw.Length == 0)
+		{
+			return;
+		}
+		string normalized = raw.Replace(":", "-");
+		string[] parts = mFont.split(normalized, "-");
+		if (parts != null && parts.Length >= 2)
+		{
+			int parsedPort;
+			if (!string.IsNullOrEmpty(parts[0].Trim()) && int.TryParse(parts[1].Trim(), out parsedPort))
+			{
+				host = parts[0].Trim();
+				port = parsedPort;
+				mSystem.outz("nhap ip kieu moi ip=" + host + " port=" + port);
+				return;
+			}
+		}
+		if (parts != null && parts.Length == 1 && !string.IsNullOrEmpty(parts[0].Trim()))
+		{
+			host = parts[0].Trim();
+			mSystem.outz("nhap ip kieu moi ip=" + host + " port=" + port);
+		}
+	}
+
 	public static void connect()
 	{
 		isLoadImage = false;
 		Session_ME.gI().setHandler(GlobalMessageHandler.gI());
 		int num = 2239;
-		string text = "127.0.0.1";
+		string defaultHost = getDefaultServerHost();
+		string text = defaultHost;
 		if (language == 1)
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2239;
 		}
 		else if (IndexServer == 0)
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2239;
 		}
 		else if (IndexServer == 1)
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2239;
 		}
 		else if (IndexServer == 2)
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2239;
 		}
 		else if (IndexServer == 3)
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2239;
 		}
 		else
 		{
-			text = "127.0.0.1";
+			text = defaultHost;
 			num = 2220;
 		}
 		if (GameMidlet.DEVICE != 0 && GameMidlet.DEVICE != 4)
 		{
 			if (language == 1)
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 			}
 			else if (IndexServer == 0)
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 				num = 2239;
 			}
 			else if (IndexServer == 1)
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 				num = 2239;
 			}
 			else if (IndexServer == 2)
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 				num = 2239;
 			}
 			else if (IndexServer == 3)
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 				num = 2239;
 			}
 			else
 			{
-				text = "127.0.0.1";
+				text = defaultHost;
 				num = 2220;
 			}
 		}
-		string[] array = null;
-		try
-		{
-			if (strIP.Length > 0)
-			{
-				array = mFont.split(strIP, "-");
-				mSystem.outz("nhap ip kieu moi ip=" + array[0] + " port=" + int.Parse(array[1]));
-			}
-		}
-		catch (Exception)
-		{
-			array = null;
-		}
-		if (array != null)
-		{
-			text = array[0];
-			num = int.Parse(array[1]);
-		}
+		resolveCustomEndpoint(ref text, ref num);
 		if (istest)
 		{
-			text = ((!(strIP != string.Empty)) ? "localhost" : strIP);
+			text = ((!(strIP != string.Empty)) ? defaultHost : strIP);
 			num = 2239;
 		}
 		Session_ME.gI().connect(text, num);
@@ -706,8 +743,8 @@ public class GameCanvas : MotherCanvas, IActionListener
 		isLoadImage = true;
 		Session_ME.gI().setHandler(GlobalMessageHandler.gI());
 		int port = 2239;
-		string text = "127.0.0.1";
-		text = ((GameMidlet.DEVICE != 0 && GameMidlet.DEVICE != 4) ? ((language == 1) ? "127.0.0.1" : ((indexdownload % 2 != 0) ? "127.0.0.1" : "127.0.0.1")) : ((language == 1) ? "127.0.0.1" : ((indexdownload % 2 != 0) ? "127.0.0.1" : "127.0.0.1")));
+		string text = getDefaultServerHost();
+		resolveCustomEndpoint(ref text, ref port);
 		Session_ME.gI().connect(text, port);
 	}
 
