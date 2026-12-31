@@ -214,6 +214,13 @@ public class Player {
         this.time_use_skill = new HashMap<>();
         this.date = DateTime.now();
         this.item = new Item(this);
+        this.item.it_body = new Item_wear[8];
+        this.item.bag3 = new Item_wear[Item.DEFAULT_CAPACITY];
+        this.item.box3 = new Item_wear[Item.DEFAULT_CAPACITY];
+        this.item.bag47 = new ArrayList<>();
+        this.item.box47 = new ArrayList<>();
+        this.item.save_item_wear = new ArrayList<>();
+        this.item.save_item_47 = new ArrayList<>();
         this.body = new Body(this);
     }
 
