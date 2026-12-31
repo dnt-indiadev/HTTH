@@ -43,6 +43,10 @@ public class MenuController {
                     MegaShopNpcService.sendMainMenu(p);
                     break;
                 }
+                case MegaShopNpcService.NPC_SPEED_ID: {
+                    MegaShopNpcService.sendSpeedMenu(p);
+                    break;
+                }
                 case -140: {
                     send_dynamic_menu(p, type, "WIPPER", new String[]{"Chế tạo DIAL", "Thử thách vệ thần"},
                             null);
@@ -569,6 +573,10 @@ public class MenuController {
                     MegaShopNpcService.handleMainMenu(p, index);
                     break;
                 }
+                case MegaShopNpcService.NPC_SPEED_ID: {
+                    MegaShopNpcService.handleSpeedMenu(p, index);
+                    break;
+                }
                 case MegaShopNpcService.SUBMENU_FULL_SHOP: {
                     MegaShopNpcService.handleFullShopMenu(p, index);
                     break;
@@ -615,6 +623,10 @@ public class MenuController {
                 }
                 case UpgradeDevil.SUBMENU_BATCH10_SKILL: {
                     UpgradeDevil.handleBatch10Select(p, index);
+                    break;
+                }
+                case UpgradeDevil.SUBMENU_BATCH50_SKILL: {
+                    UpgradeDevil.handleBatch50Select(p, index);
                     break;
                 }
                 case 976: {
@@ -1214,6 +1226,10 @@ public class MenuController {
                         }
                         case 3: {
                             UpgradeDevil.openBatch10Menu(p);
+                            break;
+                        }
+                        case 4: {
+                            UpgradeDevil.openBatch50Menu(p);
                             break;
                         }
                     }
@@ -2211,8 +2227,8 @@ public class MenuController {
         if (p.map.template.id == 25 && index == 5) { // cuong hoa ac quy
             send_dynamic_menu(p, 32002, "Cường hóa ác quỷ",
                     new String[]{"Cửa hàng đá khảm", "Cường hóa Rương ác quỷ", "Cường hóa Kỹ năng",
-                            "Đập nhanh kỹ năng x10 liên tục"},
-                    new short[]{129, 155, 156, 156});
+                            "Đập nhanh kỹ năng x10 liên tục", "Đập nhanh kỹ năng x50 liên tục"},
+                    new short[]{129, 155, 156, 156, 156});
         } else {
             switch (index) {
                 case 0: {

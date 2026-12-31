@@ -229,68 +229,68 @@ public final class CustomContentService {
     }
 
     private static void registerNewDevilFruitSkills() {
-        // 1. Trái Ánh Sáng (Pika Pika - Kizaru)
-        addSkillIfAbsent(makeSkill(700, 2060, 114, 1, 0, "Quang Tốc Chi Quang", 237, 260, 4, 120, 0, 25, 2200, 3,
+        // 1. Trái Ánh Sáng (Pika Pika - Kizaru) — Custom VFX 600, 601
+        addSkillIfAbsent(makeSkill(700, 2060, 114, 1, 0, "Quang Tốc Chi Quang", 600, 260, 4, 120, 0, 25, 2200, 3,
                 "Tia laser ánh sáng gây 240% sát thương Quả đấm tốc độ, có tỷ lệ gây choáng", 1, 1, null, 1, 35, 2000));
-        addSkillIfAbsent(makeSkill(701, 2061, 114, 1, 0, "Bát Xích Quỳnh Câu Ngọc", 238, 280, 6, 160, 0, 40, 4200, 4,
+        addSkillIfAbsent(makeSkill(701, 2061, 114, 1, 0, "Bát Xích Quỳnh Câu Ngọc", 601, 280, 6, 160, 0, 40, 4200, 4,
                 "Mưa đạn ánh sáng diện rộng gây 310% sát thương Quả đấm tốc độ", 1, 1, null, 5, 40, 2500));
         addSkillIfAbsent(makeSkill(702, 2062, 114, 3, 0, "Thân Thể Ánh Sáng", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Logia ánh sáng: tăng né tránh, chí mạng và sát thương", 1, 1,
                 new int[][] {{12, 150}, {10, 120}, {1, 15}}, 0, 0, 0));
 
-        // 2. Trái Phượng Hoàng (Tori Tori - Marco)
-        addSkillIfAbsent(makeSkill(703, 2063, 175, 1, 0, "Hỏa Phượng Tái Sinh", 228, 240, 5, 150, 0, 30, 2600, 3,
+        // 2. Trái Phượng Hoàng (Tori Tori - Marco) — Custom VFX 602, 603
+        addSkillIfAbsent(makeSkill(703, 2063, 175, 1, 0, "Hỏa Phượng Tái Sinh", 602, 240, 5, 150, 0, 30, 2600, 3,
                 "Ngọn lửa xanh phượng hoàng gây 260% sát thương Quả đấm tốc độ và thiêu đốt", 1, 2, null, 7, 45, 3000));
-        addSkillIfAbsent(makeSkill(704, 2064, 175, 2, 1, "Đôi Cánh Bất Tử", 46, 200, 1, 0, 0, 35, 8000, 1,
+        addSkillIfAbsent(makeSkill(704, 2064, 175, 2, 1, "Đôi Cánh Bất Tử", 603, 200, 1, 0, 0, 35, 8000, 1,
                 "Kích hoạt ngọn lửa tái sinh giúp tăng mạnh HP và kháng sát thương", 1, 2,
                 new int[][] {{15, 6000}, {19, 250}, {26, 150}, {27, 150}}, 11, 20, 3000));
         addSkillIfAbsent(makeSkill(705, 2065, 175, 3, 0, "Ngọn Lửa Tái Sinh", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Phượng Hoàng: tăng HP tối đa, tự hồi HP và kháng phép", 1, 2,
                 new int[][] {{15, 5000}, {19, 150}, {27, 150}}, 0, 0, 0));
 
-        // 3. Trái Phẫu Thuật (Ope Ope - Law)
-        addSkillIfAbsent(makeSkill(706, 2066, 383, 1, 0, "ROOM: Phẫu Thuật", 402, 270, 6, 180, 0, 35, 3200, 3,
+        // 3. Trái Phẫu Thuật (Ope Ope - Law) — Custom VFX 604, 605
+        addSkillIfAbsent(makeSkill(706, 2066, 383, 1, 0, "ROOM: Phẫu Thuật", 604, 270, 6, 180, 0, 35, 3200, 3,
                 "Triển khai không gian ROOM gây 285% sát thương Quả đấm tốc độ lên nhiều mục tiêu", 1, 3, null, 8, 40, 2500));
-        addSkillIfAbsent(makeSkill(707, 2067, 383, 1, 0, "Gamma Knife", 403, 240, 3, 120, 0, 45, 4500, 4,
+        addSkillIfAbsent(makeSkill(707, 2067, 383, 1, 0, "Gamma Knife", 605, 240, 3, 120, 0, 45, 4500, 4,
                 "Dao năng lượng phá hủy nội tạng gây 350% sát thương Quả đấm tốc độ, gây chảy máu", 1, 3, null, 2, 55, 3500));
         addSkillIfAbsent(makeSkill(708, 2068, 383, 3, 0, "Bác Sĩ Tử Thần", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Ope Ope: tăng xuyên giáp và sát thương chí mạng cực mạnh", 1, 3,
                 new int[][] {{13, 200}, {11, 180}, {10, 100}}, 0, 0, 0));
 
-        // 4. Trái Rồng Xanh (Uo Uo - Kaido)
-        addSkillIfAbsent(makeSkill(709, 2069, 115, 1, 0, "Bolo Breath - Long Hỏa", 239, 280, 6, 170, 0, 38, 3000, 3,
+        // 4. Trái Rồng Xanh (Uo Uo - Kaido) — Custom VFX 606, 607
+        addSkillIfAbsent(makeSkill(709, 2069, 115, 1, 0, "Bolo Breath - Long Hỏa", 606, 280, 6, 170, 0, 38, 3000, 3,
                 "Hơi thở rồng hủy diệt gây 300% sát thương Quả đấm tốc độ và đốt cháy diện rộng", 1, 2, null, 7, 50, 3500));
-        addSkillIfAbsent(makeSkill(710, 2070, 115, 1, 0, "Lôi Minh Bát Quái", 240, 240, 5, 150, 0, 45, 4200, 4,
+        addSkillIfAbsent(makeSkill(710, 2070, 115, 1, 0, "Lôi Minh Bát Quái", 607, 240, 5, 150, 0, 45, 4200, 4,
                 "Chùy Haki Bá Vương giáng xuống gây 340% sát thương Quả đấm tốc độ và choáng", 1, 2, null, 1, 45, 2500));
         addSkillIfAbsent(makeSkill(711, 2071, 115, 3, 0, "Thân Rồng Bất Hoại", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Tứ Hoàng Kaido: tăng mạnh HP, Phòng thủ và Kháng vật lý", 1, 2,
                 new int[][] {{15, 8000}, {3, 400}, {26, 180}}, 0, 0, 0));
 
-        // 5. Trái Thần Mặt Trời Nika (Gear 5)
-        addSkillIfAbsent(makeSkill(712, 2072, 20, 1, 0, "Bajrang Gun", 244, 300, 8, 200, 0, 50, 4800, 5,
+        // 5. Trái Thần Mặt Trời Nika (Gear 5) — Custom VFX 608, 609, 610
+        addSkillIfAbsent(makeSkill(712, 2072, 20, 1, 0, "Bajrang Gun", 608, 300, 8, 200, 0, 50, 4800, 5,
                 "Cú đấm khổng lồ Gear 5 gây 380% sát thương Quả đấm tốc độ hủy diệt diện rộng", 1, 2, null, 1, 50, 2800));
-        addSkillIfAbsent(makeSkill(713, 2073, 20, 1, 0, "Nắm Đấm Mặt Trời", 227, 250, 4, 140, 0, 28, 2000, 3,
+        addSkillIfAbsent(makeSkill(713, 2073, 20, 1, 0, "Nắm Đấm Mặt Trời", 609, 250, 4, 140, 0, 28, 2000, 3,
                 "Liên hoàn quyền Nika gây 270% sát thương Quả đấm tốc độ tốc độ cực nhanh", 1, 2, null, 12, 35, 2500));
-        addSkillIfAbsent(makeSkill(714, 2074, 20, 2, 1, "Nhịp Đập Giải Phóng", 46, 200, 1, 0, 0, 40, 9000, 1,
+        addSkillIfAbsent(makeSkill(714, 2074, 20, 2, 1, "Nhịp Đập Giải Phóng", 610, 200, 1, 0, 0, 40, 9000, 1,
                 "Trống Giải Phóng Gear 5 tăng sức mạnh, chí mạng và giảm hồi chiêu", 1, 2,
                 new int[][] {{1, 25}, {10, 180}, {25, 20}}, 12, 40, 4000));
         addSkillIfAbsent(makeSkill(715, 2075, 20, 3, 0, "Hóa Thân Nika", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Thần Mặt Trời: tăng toàn diện Công, HP tối đa và Chí mạng", 1, 2,
                 new int[][] {{1, 20}, {15, 10000}, {10, 150}}, 0, 0, 0));
 
-        // 6. Trái Tơ (Ito Ito - Doflamingo)
-        addSkillIfAbsent(makeSkill(716, 2076, 266, 1, 0, "Ngũ Sắc Tuyến", 235, 250, 4, 130, 0, 26, 2400, 3,
+        // 6. Trái Tơ (Ito Ito - Doflamingo) — Custom VFX 611, 612
+        addSkillIfAbsent(makeSkill(716, 2076, 266, 1, 0, "Ngũ Sắc Tuyến", 611, 250, 4, 130, 0, 26, 2400, 3,
                 "Năm sợi tơ sắc bén gây 255% sát thương Quả đấm tốc độ và chảy máu", 1, 3, null, 2, 45, 3000));
-        addSkillIfAbsent(makeSkill(717, 2077, 266, 1, 0, "Lồng Chim Tử Thần", 236, 280, 7, 190, 0, 42, 4400, 4,
+        addSkillIfAbsent(makeSkill(717, 2077, 266, 1, 0, "Lồng Chim Tử Thần", 612, 280, 7, 190, 0, 42, 4400, 4,
                 "Thu hẹp lồng chim gây 320% sát thương Quả đấm tốc độ và trói chân kẻ địch", 1, 3, null, 8, 50, 3000));
         addSkillIfAbsent(makeSkill(718, 2078, 266, 3, 0, "Nghệ Nhân Tơ Nhện", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Ito Ito: tăng chí mạng và phản đòn sát thương", 1, 3,
                 new int[][] {{10, 150}, {14, 150}, {13, 120}}, 0, 0, 0));
 
-        // 7. Trái Độc (Doku Doku - Magellan)
-        addSkillIfAbsent(makeSkill(719, 2079, 68, 1, 0, "Thủy Xà Độc", 232, 260, 5, 150, 0, 30, 2600, 3,
+        // 7. Trái Độc (Doku Doku - Magellan) — Custom VFX 613, 614
+        addSkillIfAbsent(makeSkill(719, 2079, 68, 1, 0, "Thủy Xà Độc", 613, 260, 5, 150, 0, 30, 2600, 3,
                 "Rồng độc Hydra tấn công gây 265% sát thương Quả đấm tốc độ và trúng độc nặng", 1, 3, null, 10, 65, 4500));
-        addSkillIfAbsent(makeSkill(720, 2080, 68, 1, 0, "Venom Demon", 234, 270, 6, 170, 0, 44, 4300, 4,
+        addSkillIfAbsent(makeSkill(720, 2080, 68, 1, 0, "Venom Demon", 614, 270, 6, 170, 0, 44, 4300, 4,
                 "Ác quỷ kịch độc gây 330% sát thương Quả đấm tốc độ, ăn mòn giáp và trúng độc", 1, 3, null, 10, 80, 5000));
         addSkillIfAbsent(makeSkill(721, 2081, 68, 3, 0, "Kháng Độc Tuyệt Đối", 0, 0, 1, 0, 0, 0, 0, 0,
                 "Nội tại Doku Doku: tăng mạnh kháng phép và hút HP khi chiến đấu", 1, 3,
@@ -351,11 +351,9 @@ public final class CustomContentService {
 
     private static int milestoneEffectForClassSkill(int clazz, int skillId, int lv, short baseEff) {
         if (lv < 35) return baseEff;
-        if (lv >= 50) return (clazz == 1) ? 244 : (clazz == 2) ? 403 : (clazz == 3) ? 240 : (clazz == 4) ? 402 : 244;
-        if (lv >= 45) return (clazz == 1) ? 239 : (clazz == 2) ? 238 : (clazz == 3) ? 237 : (clazz == 4) ? 238 : 237;
-        if (lv >= 40) return (clazz == 1) ? 228 : (clazz == 2) ? 229 : (clazz == 3) ? 239 : (clazz == 4) ? 231 : 235;
-        // lv 35..39
-        return (clazz == 1) ? 227 : (clazz == 2) ? 230 : (clazz == 3) ? 228 : (clazz == 4) ? 169 : 229;
+        int c = Math.max(1, Math.min(5, clazz));
+        int tier = (lv >= 50) ? 3 : (lv >= 45 ? 2 : (lv >= 40 ? 1 : 0));
+        return 640 + ((c - 1) * 4) + tier;
     }
 
     private static Skill_Template findHighestBaseClassSkill(int clazz, int skillId) {
@@ -386,54 +384,54 @@ public final class CustomContentService {
      * 4 Ultimate Active Skills per class (Lv 35, 40, 45, 50) with distinct animations and status effects.
      */
     private static void registerUltimateClassSkills() {
-        // Class 1: Võ Sĩ
-        addSkillIfAbsent(makeSkill(730, 2100, 20, 1, 0, "Gear 2: Jet Gatling (Lv35)", 227, 250, 5, 140, 0, 30, 2400, 4,
+        // Class 1: Võ Sĩ — Custom VFX 620..623
+        addSkillIfAbsent(makeSkill(730, 2100, 20, 1, 0, "Gear 2: Jet Gatling (Lv35)", 620, 250, 5, 140, 0, 30, 2400, 4,
                 "Tuyệt kỹ Võ Sĩ Lv35 gây 260% sát thương Quả đấm tốc độ", 1, 0, null, 1, 25, 1800));
-        addSkillIfAbsent(makeSkill(731, 2101, 20, 1, 0, "Gear 3: Elephant Gun (Lv40)", 228, 260, 6, 160, 0, 38, 3200, 4,
+        addSkillIfAbsent(makeSkill(731, 2101, 20, 1, 0, "Gear 3: Elephant Gun (Lv40)", 621, 260, 6, 160, 0, 38, 3200, 4,
                 "Tuyệt kỹ Võ Sĩ Lv40 gây 310% sát thương Quả đấm tốc độ và đốt cháy", 1, 0, null, 7, 35, 2500));
-        addSkillIfAbsent(makeSkill(732, 2102, 20, 1, 0, "Gear 4: Kong Organ (Lv45)", 239, 280, 7, 180, 0, 45, 3800, 5,
+        addSkillIfAbsent(makeSkill(732, 2102, 20, 1, 0, "Gear 4: Kong Organ (Lv45)", 622, 280, 7, 180, 0, 45, 3800, 5,
                 "Tuyệt kỹ Võ Sĩ Lv45 gây 360% sát thương Quả đấm tốc độ diện rộng", 1, 0, null, 1, 40, 2500));
-        addSkillIfAbsent(makeSkill(733, 2103, 20, 1, 0, "Bá Vương Haki Tối Thượng (Lv50)", 244, 300, 8, 200, 0, 55, 4500, 5,
+        addSkillIfAbsent(makeSkill(733, 2103, 20, 1, 0, "Bá Vương Haki Tối Thượng (Lv50)", 623, 300, 8, 200, 0, 55, 4500, 5,
                 "Tuyệt kỹ Võ Sĩ Lv50 gây 430% sát thương Quả đấm tốc độ hủy diệt", 1, 0, null, 12, 50, 3000));
 
-        // Class 2: Kiếm Khách
-        addSkillIfAbsent(makeSkill(734, 2104, 266, 1, 0, "Tam Kiếm: Quỷ Trảm (Lv35)", 230, 250, 5, 140, 0, 30, 2400, 4,
+        // Class 2: Kiếm Khách — Custom VFX 624..627
+        addSkillIfAbsent(makeSkill(734, 2104, 266, 1, 0, "Tam Kiếm: Quỷ Trảm (Lv35)", 624, 250, 5, 140, 0, 30, 2400, 4,
                 "Tuyệt kỹ Kiếm Khách Lv35 gây 265% sát thương Quả đấm tốc độ và chảy máu", 1, 0, null, 2, 35, 2500));
-        addSkillIfAbsent(makeSkill(735, 2105, 19, 1, 0, "Phi Long Hỏa Diễm (Lv40)", 229, 260, 6, 160, 0, 38, 3200, 4,
+        addSkillIfAbsent(makeSkill(735, 2105, 19, 1, 0, "Phi Long Hỏa Diễm (Lv40)", 625, 260, 6, 160, 0, 38, 3200, 4,
                 "Tuyệt kỹ Kiếm Khách Lv40 gây 315% sát thương Quả đấm tốc độ", 1, 0, null, 7, 40, 2800));
-        addSkillIfAbsent(makeSkill(736, 2106, 114, 1, 0, "Cửu Sơn Bát Hải (Lv45)", 238, 280, 7, 180, 0, 45, 3800, 5,
+        addSkillIfAbsent(makeSkill(736, 2106, 114, 1, 0, "Cửu Sơn Bát Hải (Lv45)", 626, 280, 7, 180, 0, 45, 3800, 5,
                 "Tuyệt kỹ Kiếm Khách Lv45 gây 365% sát thương Quả đấm tốc độ xé trời", 1, 0, null, 2, 45, 3000));
-        addSkillIfAbsent(makeSkill(737, 2107, 383, 1, 0, "Diêm Ma Hắc Kiếm (Lv50)", 403, 300, 8, 200, 0, 55, 4500, 5,
+        addSkillIfAbsent(makeSkill(737, 2107, 383, 1, 0, "Diêm Ma Hắc Kiếm (Lv50)", 627, 300, 8, 200, 0, 55, 4500, 5,
                 "Tuyệt kỹ Kiếm Khách Lv50 gây 435% sát thương Quả đấm tốc độ tối thượng", 1, 0, null, 1, 45, 2800));
 
-        // Class 3: Đầu Bếp
-        addSkillIfAbsent(makeSkill(738, 2108, 19, 1, 0, "Diable Jambe: Hỏa Cước (Lv35)", 228, 240, 5, 140, 0, 30, 2400, 4,
+        // Class 3: Đầu Bếp — Custom VFX 628..631
+        addSkillIfAbsent(makeSkill(738, 2108, 19, 1, 0, "Diable Jambe: Hỏa Cước (Lv35)", 628, 240, 5, 140, 0, 30, 2400, 4,
                 "Tuyệt kỹ Đầu Bếp Lv35 gây 260% sát thương Quả đấm tốc độ thiêu đốt", 1, 0, null, 7, 40, 2800));
-        addSkillIfAbsent(makeSkill(739, 2109, 115, 1, 0, "Liên Hoàn Phượng Cước (Lv40)", 239, 260, 6, 160, 0, 38, 3200, 4,
+        addSkillIfAbsent(makeSkill(739, 2109, 115, 1, 0, "Liên Hoàn Phượng Cước (Lv40)", 629, 260, 6, 160, 0, 38, 3200, 4,
                 "Tuyệt kỹ Đầu Bếp Lv40 gây 310% sát thương Quả đấm tốc độ", 1, 0, null, 7, 45, 3000));
-        addSkillIfAbsent(makeSkill(740, 2110, 114, 1, 0, "Ifrit Jambe: Thanh Hỏa (Lv45)", 237, 280, 7, 180, 0, 45, 3800, 5,
+        addSkillIfAbsent(makeSkill(740, 2110, 114, 1, 0, "Ifrit Jambe: Thanh Hỏa (Lv45)", 630, 280, 7, 180, 0, 45, 3800, 5,
                 "Tuyệt kỹ Đầu Bếp Lv45 gây 365% sát thương Quả đấm tốc độ cực nóng", 1, 0, null, 1, 40, 2500));
-        addSkillIfAbsent(makeSkill(741, 2111, 175, 1, 0, "Thiên Long Hỏa Diệm Cước (Lv50)", 240, 300, 8, 200, 0, 55, 4500, 5,
+        addSkillIfAbsent(makeSkill(741, 2111, 175, 1, 0, "Thiên Long Hỏa Diệm Cước (Lv50)", 631, 300, 8, 200, 0, 55, 4500, 5,
                 "Tuyệt kỹ Đầu Bếp Lv50 gây 430% sát thương Quả đấm tốc độ", 1, 0, null, 7, 60, 3500));
 
-        // Class 4: Hoa Tiêu
-        addSkillIfAbsent(makeSkill(742, 2112, 114, 1, 0, "Bão Sét Zeus (Lv35)", 169, 270, 5, 160, 0, 30, 2400, 4,
+        // Class 4: Hoa Tiêu — Custom VFX 632..635
+        addSkillIfAbsent(makeSkill(742, 2112, 114, 1, 0, "Bão Sét Zeus (Lv35)", 632, 270, 5, 160, 0, 30, 2400, 4,
                 "Tuyệt kỹ Hoa Tiêu Lv35 gây 260% sát thương Quả đấm tốc độ điện giật", 1, 0, null, 6, 40, 2500));
-        addSkillIfAbsent(makeSkill(743, 2113, 82, 1, 0, "Hàn Băng Tuyệt Địa (Lv40)", 231, 280, 6, 170, 0, 38, 3200, 4,
+        addSkillIfAbsent(makeSkill(743, 2113, 82, 1, 0, "Hàn Băng Tuyệt Địa (Lv40)", 633, 280, 6, 170, 0, 38, 3200, 4,
                 "Tuyệt kỹ Hoa Tiêu Lv40 gây 315% sát thương Quả đấm tốc độ trói chân", 1, 0, null, 8, 45, 2800));
-        addSkillIfAbsent(makeSkill(744, 2114, 114, 1, 0, "Thiên Lôi Cuồng Bạo (Lv45)", 238, 290, 7, 190, 0, 45, 3800, 5,
+        addSkillIfAbsent(makeSkill(744, 2114, 114, 1, 0, "Thiên Lôi Cuồng Bạo (Lv45)", 634, 290, 7, 190, 0, 45, 3800, 5,
                 "Tuyệt kỹ Hoa Tiêu Lv45 gây 365% sát thương Quả đấm tốc độ sấm sét", 1, 0, null, 6, 55, 3000));
-        addSkillIfAbsent(makeSkill(745, 2115, 383, 1, 0, "Nộ Khí Đại Dương (Lv50)", 402, 310, 8, 210, 0, 55, 4500, 5,
+        addSkillIfAbsent(makeSkill(745, 2115, 383, 1, 0, "Nộ Khí Đại Dương (Lv50)", 635, 310, 8, 210, 0, 55, 4500, 5,
                 "Tuyệt kỹ Hoa Tiêu Lv50 gây 435% sát thương Quả đấm tốc độ", 1, 0, null, 1, 50, 3000));
 
-        // Class 5: Xạ Thủ
-        addSkillIfAbsent(makeSkill(746, 2116, 19, 1, 0, "Hỏa Tinh Đạn Pháo (Lv35)", 229, 280, 5, 150, 0, 30, 2400, 4,
+        // Class 5: Xạ Thủ — Custom VFX 636..639
+        addSkillIfAbsent(makeSkill(746, 2116, 19, 1, 0, "Hỏa Tinh Đạn Pháo (Lv35)", 636, 280, 5, 150, 0, 30, 2400, 4,
                 "Tuyệt kỹ Xạ Thủ Lv35 gây 265% sát thương Quả đấm tốc độ", 1, 0, null, 7, 35, 2500));
-        addSkillIfAbsent(makeSkill(747, 2117, 266, 1, 0, "Liên Xạ Xuyên Giáp (Lv40)", 235, 290, 6, 165, 0, 38, 3200, 4,
+        addSkillIfAbsent(makeSkill(747, 2117, 266, 1, 0, "Liên Xạ Xuyên Giáp (Lv40)", 637, 290, 6, 165, 0, 38, 3200, 4,
                 "Tuyệt kỹ Xạ Thủ Lv40 gây 315% sát thương Quả đấm tốc độ xuyên phá", 1, 0, null, 2, 45, 2800));
-        addSkillIfAbsent(makeSkill(748, 2118, 114, 1, 0, "Mưa Đạn Sấm Sét (Lv45)", 237, 300, 7, 185, 0, 45, 3800, 5,
+        addSkillIfAbsent(makeSkill(748, 2118, 114, 1, 0, "Mưa Đạn Sấm Sét (Lv45)", 638, 300, 7, 185, 0, 45, 3800, 5,
                 "Tuyệt kỹ Xạ Thủ Lv45 gây 365% sát thương Quả đấm tốc độ", 1, 0, null, 6, 45, 2800));
-        addSkillIfAbsent(makeSkill(749, 2119, 176, 1, 0, "Bách Phát Hủy Diệt (Lv50)", 244, 320, 8, 200, 0, 55, 4500, 5,
+        addSkillIfAbsent(makeSkill(749, 2119, 176, 1, 0, "Bách Phát Hủy Diệt (Lv50)", 639, 320, 8, 200, 0, 55, 4500, 5,
                 "Tuyệt kỹ Xạ Thủ Lv50 gây 435% sát thương Quả đấm tốc độ tầm xa", 1, 0, null, 1, 50, 3000));
     }
 

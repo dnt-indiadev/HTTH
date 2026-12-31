@@ -10,6 +10,8 @@ import map.MapTemplate;
 import map.Npc;
 import map.Vgo;
 import template.EffTemplate;
+import template.ItemTemplate3;
+import template.Item_wear;
 import template.Level;
 import template.Skill_Template;
 import template.Skill_info;
@@ -130,7 +132,8 @@ public final class BuffNpcService {
                 "Mở Full Túi (235) & Rương (230)",
                 "Buff Chỉ Số Chiến Đấu & x2 EXP (24h)",
                 "Hồi Đầy HP / MP & Xóa Trạng Thái Xấu",
-                "Dịch Chuyển Nhanh Các Đảo"
+                "Dịch Chuyển Nhanh Các Đảo",
+                "Nhận Full Bộ Đồ Cam MAX (2 lỗ, Chế tác 100%, Hoàn mỹ)"
         }, null);
     }
 
@@ -191,6 +194,10 @@ public final class BuffNpcService {
             case 7: {
                 MenuController.send_dynamic_menu(p, SUBMENU_TELEPORT_ID, "Dịch Chuyển Nhanh",
                         TELEPORT_MAP_NAMES, null);
+                break;
+            }
+            case 8: {
+                grantMaxTwoHoleGear(p);
                 break;
             }
             default:
@@ -322,7 +329,7 @@ public final class BuffNpcService {
                 }
             }
             int guard = 0;
-            while (guard < 25 && Skill_Template.upgrade_skill(sk, p.clazz)) {
+            while (guard < 50 && Skill_Template.upgrade_skill(sk, p.clazz)) {
                 upgraded++;
                 guard++;
             }
@@ -373,6 +380,49 @@ public final class BuffNpcService {
         p.isdie = false;
         p.hp = p.body.get_hp_max(true);
         p.mp = p.body.get_mp_max(true);
+    }
+
+    public static void grantMaxTwoHoleGear(Player p) throws IOException {
+        int maxReqLv = Math.max(30, Math.min(100, (p.level >= 100) ? 100 : ((p.level / 10) * 10)));
+        List<ItemTemplate3> chosen = new ArrayList<>();
+        for (int typeEquip = 0; typeEquip < 6; typeEquip++) {
+            ItemTemplate3 best = null;
+            for (int i = 0; i < ItemTemplate3.ENTRYS.size(); i++) {
+                ItemTemplate3 t = ItemTemplate3.ENTRYS.get(i);
+                if (t == null || t.typeEquip != typeEquip) continue;
+                if (t.clazz != 0 && t.clazz != p.clazz) continue;
+                if (t.color == 3 && t.level <= maxReqLv) {
+                    if (best == null || t.level > best.level) {
+                        best = t;
+                    }
+                }
+            }
+            if (best != null) {
+                chosen.add(best);
+            }
+        }
+        if (chosen.isEmpty()) {
+            Service.send_box_ThongBao_OK(p, "Không tìm thấy bộ trang bị Cam phù hợp cho hệ phái!");
+            return;
+        }
+        if (p.item.able_bag() < chosen.size()) {
+            Service.send_box_ThongBao_OK(p, "Cần trống ít nhất " + chosen.size() + " ô hành trang!");
+            return;
+        }
+        for (ItemTemplate3 t : chosen) {
+            Item_wear iw = new Item_wear();
+            iw.setupMaxTwoHole(t.id);
+            if (iw.template != null) {
+                p.item.add_item_bag3(iw);
+            }
+        }
+        p.item.update_Inventory(-1, false);
+        Service.send_box_ThongBao_OK(p,
+                "Đã buff trọn bộ " + chosen.size() + " món Trang Bị Cam MAX (mốc Lv" + maxReqLv + "):\n"
+                + "- Sẵn 2 lỗ khảm đá\n"
+                + "- Chế tác 100%\n"
+                + "- Phẩm chất Hoàn mỹ\n"
+                + "- Toàn bộ dòng chỉ số đạt MAX gốc!");
     }
 
     private static void syncPlayerStats(Player p) throws IOException {

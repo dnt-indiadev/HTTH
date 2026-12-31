@@ -4280,11 +4280,13 @@ public class Map implements Runnable {
             }
             m.cleanup();
         } else {
+            byte[] boatRms = (p != null && p.rms != null && p.rms.length > 0 && p.rms[0] != null)
+                    ? p.rms[0] : new byte[0];
             Message m = new Message(-33);
             m.writer().writeByte(0);
-            m.writer().writeShort(p.rms[0].length);
-            if (p.rms[0].length > 0) {
-                m.writer().write(p.rms[0]);
+            m.writer().writeShort(boatRms.length);
+            if (boatRms.length > 0) {
+                m.writer().write(boatRms);
             }
             if (cache) {
                 p.list_msg_cache.add(m);

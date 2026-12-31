@@ -1133,6 +1133,11 @@ public class Effect_Skill : MainEffect
 		{
 			am_duong = 1;
 		}
+		if (typeEffect >= 600 && typeEffect <= 659)
+		{
+			CustomVfx.InitCustomSkill(this);
+			return true;
+		}
 		switch (typeEffect)
 		{
 		case 2000:
@@ -2702,10 +2707,20 @@ public class Effect_Skill : MainEffect
 		}
 	}
 
+	public void TriggerCustomDamage()
+	{
+		AddNumAndEffPlus(vecObjsBeFire);
+	}
+
 	public override void paint(mGraphics g)
 	{
 		try
 		{
+			if (typeEffect >= 600 && typeEffect <= 659)
+			{
+				CustomVfx.PaintCustomSkill(this, g);
+				return;
+			}
 			switch (typeEffect)
 			{
 			case 2000:
@@ -5279,6 +5294,11 @@ public class Effect_Skill : MainEffect
 			return;
 		}
 		base.update();
+		if (typeEffect >= 600 && typeEffect <= 659)
+		{
+			CustomVfx.UpdateCustomSkill(this);
+			return;
+		}
 		switch (typeEffect)
 		{
 		case 2000:

@@ -87,6 +87,29 @@ public class Item_wear {
         }
     }
 
+    public void setupMaxTwoHole(int id) {
+        ItemTemplate3 it_temp = ItemTemplate3.get_it_by_id(id);
+        if (it_temp != null) {
+            this.template = it_temp;
+            this.levelup = 0;
+            this.typelock = it_temp.typelock;
+            this.numHoleDaDuc = 2;
+            this.timeUse = 0;
+            this.valueChetac = 100;
+            this.isHoanMy = 1;
+            this.valueKichAn = it_temp.valueKichAn;
+            this.option_item = new ArrayList<>();
+            for (int i = 0; i < it_temp.option_item.size(); i++) {
+                int maxParam = it_temp.option_item.get(i).getParam();
+                this.option_item.add(new Option(it_temp.option_item.get(i).id, maxParam));
+            }
+            this.option_item_2 = new ArrayList<>();
+            this.numLoKham = 2;
+            this.mdakham = new short[0];
+            this.index = 0;
+        }
+    }
+
     public void clone_obj(Item_wear it_temp) {
         if (it_temp != null) {
             this.template = it_temp.template;

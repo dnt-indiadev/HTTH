@@ -78,7 +78,12 @@ private void Start()
 	{
 		if (!started)
 		{
-			Time.timeScale = 1.8f;
+			float savedSpeed = PlayerPrefs.GetFloat("HTTH_GAME_SPEED", 1.2f);
+			if (savedSpeed < 0.5f || savedSpeed > 2.5f)
+			{
+				savedSpeed = 1.2f;
+			}
+			Time.timeScale = savedSpeed;
 			if (Thread.CurrentThread.Name != "Main")
 			{
 				Thread.CurrentThread.Name = "Main";
@@ -116,6 +121,14 @@ private void Start()
 			
 		}
 	}
+	public static void SetGameSpeed(float speed)
+	{
+		float clamped = Mathf.Clamp(speed, 0.5f, 2.5f);
+		Time.timeScale = clamped;
+		PlayerPrefs.SetFloat("HTTH_GAME_SPEED", clamped);
+		PlayerPrefs.Save();
+	}
+
 	private void SetInit()
 	{
 		base.enabled = true;

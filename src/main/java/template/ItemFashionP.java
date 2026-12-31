@@ -82,9 +82,9 @@ public class ItemFashionP {
                     for (int j = 0; j < ItemFashion.ENTRYS.get(i).mWearing.length; j++) {
                         m.writer().writeShort(ItemFashion.ENTRYS.get(i).mWearing[j]);
                     }
-                    if (myFashion == null && ItemFashion.ENTRYS.get(i).price == -1) { // not sale
-                        m.writer().writeInt(-1);
-                        m.writer().writeShort(0);
+                    if (myFashion == null && ItemFashion.ENTRYS.get(i).price <= 0) { // unlock for sale at 250 Ruby
+                        m.writer().writeInt(0);
+                        m.writer().writeShort(250);
                     } else {
                         m.writer().writeInt(0);
                         if (myFashion != null) {

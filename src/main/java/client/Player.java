@@ -209,6 +209,9 @@ public class Player {
         this.it_map = new ItemMap[0];
         this.is_combo = new byte[0];
         this.rms = new byte[10][];
+        for (int i = 0; i < this.rms.length; i++) {
+            this.rms[i] = new byte[0];
+        }
         this.tool_upgrade = new int[] {-1, -1};
         this.data_super_upgrade = new int[] {-1, 0, 0, 0};
         this.time_use_skill = new HashMap<>();
@@ -2192,6 +2195,19 @@ ps.setInt(28,p.ruby0);
     }
 
     public byte get_index_full_set() {
+        int maxTier16 = 0;
+        for (int j = 0; j < 6; j++) {
+            Item_wear it = this.item.it_body[j];
+            if (it != null && it.levelup >= 16) {
+                int tier = Math.min(10, it.levelup - 10);
+                if (tier > maxTier16) {
+                    maxTier16 = tier;
+                }
+            }
+        }
+        if (maxTier16 >= 6) {
+            return (byte) maxTier16;
+        }
         byte result = 0;
         for (int i = 11; i <= 16; i++) {
             for (int j = 0; j < 6; j++) {
@@ -2206,7 +2222,7 @@ ps.setInt(28,p.ruby0);
                 result = 0;
             }
         }
-        return 0;
+        return 5;
     }
 
     public short get_percent_mana_use_skill() {

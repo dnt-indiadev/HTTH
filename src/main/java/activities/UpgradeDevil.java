@@ -316,9 +316,19 @@ public class UpgradeDevil {
     }
 
     public static final short SUBMENU_BATCH10_SKILL = 9310;
+    public static final short SUBMENU_BATCH50_SKILL = 9314;
 
     /** Opens a menu at Làng Syrup (Johny) to pick a skill for 10x consecutive upgrades. */
     public static void openBatch10Menu(Player p) throws IOException {
+        openBatchMenu(p, SUBMENU_BATCH10_SKILL, 10);
+    }
+
+    /** Opens a menu at Làng Syrup (Johny) to pick a skill for 50x consecutive upgrades. */
+    public static void openBatch50Menu(Player p) throws IOException {
+        openBatchMenu(p, SUBMENU_BATCH50_SKILL, 50);
+    }
+
+    private static void openBatchMenu(Player p, short submenuId, int times) throws IOException {
         List<Skill_info> candidates = getUpgradeableSkills(p);
         if (candidates.isEmpty()) {
             Service.send_box_ThongBao_OK(p, "Tất cả kỹ năng của bạn đã đạt cường hóa tối đa (cấp 5) hoặc chưa có kỹ năng phù hợp!");
@@ -327,10 +337,10 @@ public class UpgradeDevil {
         String[] labels = new String[candidates.size()];
         for (int i = 0; i < candidates.size(); i++) {
             Skill_info sk = candidates.get(i);
-            labels[i] = sk.temp.name + " [Lv" + sk.lvdevil + " - " + sk.devilpercent + "%] (Đập x10)";
+            labels[i] = sk.temp.name + " [Lv" + sk.lvdevil + " - " + sk.devilpercent + "%] (Đập x" + times + ")";
         }
-        MenuController.send_dynamic_menu(p, SUBMENU_BATCH10_SKILL,
-                "Đập Skill x10 Làng Syrup (10 Đá + 50k Beri/lần)", labels, null);
+        MenuController.send_dynamic_menu(p, submenuId,
+                "Đập Skill x" + times + " Làng Syrup (10 Đá + 50k Beri/lần)", labels, null);
     }
 
     private static List<Skill_info> getUpgradeableSkills(Player p) {
@@ -344,11 +354,19 @@ public class UpgradeDevil {
         return list;
     }
 
+    public static void handleBatch10Select(Player p, int menuIndex) throws IOException {
+        runBatchUpgrade(p, menuIndex, 10);
+    }
+
+    public static void handleBatch50Select(Player p, int menuIndex) throws IOException {
+        runBatchUpgrade(p, menuIndex, 50);
+    }
+
     /**
-     * Runs up to 10 consecutive skill upgrades using exact original costs (10 Đá Ác Quỷ + 50,000 Beri)
+     * Runs up to maxAttempts consecutive skill upgrades using exact original costs (10 Đá Ác Quỷ + 50,000 Beri)
      * and exact original success rate (50/120), stopping immediately on max level 5 or missing resources.
      */
-    public static void handleBatch10Select(Player p, int menuIndex) throws IOException {
+    private static void runBatchUpgrade(Player p, int menuIndex, int maxAttempts) throws IOException {
         List<Skill_info> candidates = getUpgradeableSkills(p);
         if (menuIndex < 0 || menuIndex >= candidates.size()) {
             return;
@@ -360,9 +378,9 @@ public class UpgradeDevil {
         int successes = 0;
         int stonesUsed = 0;
         long beriUsed = 0;
-        String stopReason = "Hoàn tất 10 lần đập liên tục.";
+        String stopReason = "Hoàn tất " + maxAttempts + " lần đập liên tục.";
 
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < maxAttempts; i++) {
             if (sk.lvdevil >= 5) {
                 stopReason = "Dừng sớm vì kỹ năng đã đạt cấp tối đa (Cấp 5)!";
                 break;
@@ -412,7 +430,7 @@ public class UpgradeDevil {
         p.update_info_to_all();
 
         Service.send_box_ThongBao_OK(p,
-                "Kết quả đập nhanh " + sk.temp.name + ":\n"
+                "Kết quả đập nhanh " + sk.temp.name + " (x" + maxAttempts + "):\n"
                 + "- Số lần đã đập: " + attempts + " (Thành công: " + successes + " | Thất bại: " + (attempts - successes) + ")\n"
                 + "- Tiêu hao: " + stonesUsed + " Đá Ác Quỷ, " + Util.number_format(beriUsed) + " Beri\n"
                 + "- Trạng thái: Lv" + startLv + " (" + startPct + "%) -> Lv" + sk.lvdevil + " (" + sk.devilpercent + "%)\n"

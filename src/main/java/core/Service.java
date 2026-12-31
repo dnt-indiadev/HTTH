@@ -1,5 +1,6 @@
 package core;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import activities.Rebuild_Item;
@@ -395,7 +396,13 @@ public class Service {
                     id_request = 4912;
                 }
                 byte zoomLv = (conn.zoomlv == 0) ? 1 : conn.zoomlv;
-                path = "data/icon/x" + zoomLv + "/" + id_request + ".png";
+                path = resolveIconPath(zoomLv, id_request);
+                if (path == null) {
+                    if (Manager.gI().server_admin) {
+                        System.out.println("icon id not found " + id_request);
+                    }
+                    return;
+                }
                 byte[] dataImg = Util.loadfile(path);
                 Message m2 = new Message(-101);
                 if (dataImg.length < 32_000) {
@@ -412,6 +419,33 @@ public class Service {
                 }
             }
         }
+    }
+
+    /** Resolves icon PNG path with automatic fallback zoomLv -> 3 -> 2 -> 1. */
+    public static String resolveIconPath(byte zoomLv, int idRequest) {
+        int start = Math.max(1, Math.min(4, zoomLv));
+        for (int z = start; z >= 1; z--) {
+            String candidate = "data/icon/x" + z + "/" + idRequest + ".png";
+            if (new File(candidate).exists()) {
+                return candidate;
+            }
+        }
+        for (int z = start + 1; z <= 4; z++) {
+            String candidate = "data/icon/x" + z + "/" + idRequest + ".png";
+            if (new File(candidate).exists()) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** Sends custom live game speed opcode (-111) to Unity client (e.g. 100=1.0x, 120=1.2x, 150=1.5x, 200=2.0x). */
+    public static void sendGameSpeed(Player p, int speedPercent) throws IOException {
+        int clamped = Math.max(50, Math.min(250, speedPercent));
+        Message m = new Message(-111);
+        m.writer().writeShort(clamped);
+        p.conn.addmsg(m);
+        m.cleanup();
     }
 
     public static void send_obj_template(Player p, Message m) throws IOException {
@@ -828,7 +862,7 @@ public class Service {
                     Service.send_box_ThongBao_OK(p, "Có lỗi xảy ra, hãy báo cho admin!");
                 }
             }
-        } else if (cat == -1 && TypeShop == 114) {
+        } else if (cat == -1 && TypeShop == 120) {
             ItemTemplate7 it_template = ItemTemplate7.get_it_by_id(id);
             if (it_template != null) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(7, id) == 0)
@@ -858,8 +892,11 @@ public class Service {
                 p.conn.addmsg(m22);
                 m22.cleanup();
                 p.item.update_Inventory(-1, false);
+                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name);
+            } else {
+                Service.send_box_ThongBao_OK(p, "Không tìm thấy nguyên liệu #" + id);
             }
-        } else if (cat == -1 && TypeShop == 115) {
+        } else if (cat == -1 && TypeShop == 121) {
             if (CustomContentService.isNewDevilFruit(id)) {
                 Service.send_box_ThongBao_OK(p, "Trái Ác Quỷ mới chỉ rơi từ Vòng Quay Buggy và Rương Đại Ác Quỷ!");
                 return;
@@ -893,6 +930,9 @@ public class Service {
                 p.conn.addmsg(m22);
                 m22.cleanup();
                 p.item.update_Inventory(-1, false);
+                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name);
+            } else {
+                Service.send_box_ThongBao_OK(p, "Không tìm thấy vật phẩm #" + id);
             }
         } else if (cat == -1 && TypeShop == 103) {
             ItemHair ith = ItemHair.get_item(id, 103);
@@ -913,9 +953,13 @@ public class Service {
                 temp_new.icon = ith.idIcon;
                 p.itfashionP.add(temp_new);
                 p.update_itfashionP(temp_new, 103);
-                for (int i = 0; i < p.map.players.size(); i++) {
-                    Player p0 = p.map.players.get(i);
-                    Service.charWearing(p, p0, false);
+                if (p.map != null && p.map.players != null) {
+                    for (int i = 0; i < p.map.players.size(); i++) {
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot) {
+                            Service.charWearing(p, p0, false);
+                        }
+                    }
                 }
                 ItemFashionP.show_table(p, 103);
                 Service.send_box_ThongBao_OK(p, "Mua thành công " + ith.name);
@@ -941,9 +985,13 @@ public class Service {
                 temp_new.icon = ith.idIcon;
                 p.itfashionP.add(temp_new);
                 p.update_itfashionP(temp_new, 108);
-                for (int i = 0; i < p.map.players.size(); i++) {
-                    Player p0 = p.map.players.get(i);
-                    Service.charWearing(p, p0, false);
+                if (p.map != null && p.map.players != null) {
+                    for (int i = 0; i < p.map.players.size(); i++) {
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot) {
+                            Service.charWearing(p, p0, false);
+                        }
+                    }
                 }
                 ItemFashionP.show_table(p, 108);
                 Service.send_box_ThongBao_OK(p, "Mua thành công " + ith.name);
@@ -953,28 +1001,28 @@ public class Service {
         } else if (cat == -1 && TypeShop == 105) {
             ItemFashion itf = ItemFashion.get_item(id);
             if (itf != null) {
-                if (itf.price == -1) {
-                    Service.send_box_ThongBao_OK(p,
-                            "Đồ thời trang " + itf.name + " hiện tại chưa được bán");
-                    return;
-                }
-                if (p.get_ngoc() < itf.price) {
-                    Service.send_box_ThongBao_OK(p, "Không đủ " + itf.price + " ruby!");
-                    return;
-                }
+                int finalPrice = (itf.price > 0) ? itf.price : 250;
                 if (p.check_fashion(itf.ID) != null) {
                     Service.send_box_ThongBao_OK(p, "Đã mua rồi!");
                     return;
                 }
-                p.update_ngoc(-itf.price);
+                if (p.get_ngoc() < finalPrice) {
+                    Service.send_box_ThongBao_OK(p, "Không đủ " + finalPrice + " ruby!");
+                    return;
+                }
+                p.update_ngoc(-finalPrice);
                 p.update_money();
                 ItemFashionP2 temp2 = new ItemFashionP2();
                 temp2.id = itf.ID;
                 p.fashion.add(temp2);
                 p.update_fashionP2(temp2);
-                for (int i = 0; i < p.map.players.size(); i++) {
-                    Player p0 = p.map.players.get(i);
-                    Service.charWearing(p, p0, false);
+                if (p.map != null && p.map.players != null) {
+                    for (int i = 0; i < p.map.players.size(); i++) {
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot) {
+                            Service.charWearing(p, p0, false);
+                        }
+                    }
                 }
                 Service.UpdateInfoMaincharInfo(p);
                 ItemFashionP.show_table(p, 105);

@@ -14,6 +14,7 @@ import map.Npc;
 import map.Vgo;
 import template.ItemBag47;
 import template.ItemFashion;
+import template.ItemFashionP;
 import template.ItemFashionP2;
 import template.ItemTemplate3;
 import template.ItemTemplate4;
@@ -33,6 +34,7 @@ import template.Option;
  */
 public final class MegaShopNpcService {
     public static final short NPC_ID = -201;
+    public static final short NPC_SPEED_ID = -202;
 
     public static final short SUBMENU_FULL_SHOP = 9301;
     public static final short SUBMENU_WHOLESALE = 9302;
@@ -70,26 +72,69 @@ public final class MegaShopNpcService {
         } else {
             return;
         }
+        boolean hasShop = false;
+        boolean hasSpeed = false;
         for (int i = 0; i < mapTemp.npcs.size(); i++) {
-            if (mapTemp.npcs.get(i).iditem == NPC_ID) return;
+            short existingId = mapTemp.npcs.get(i).iditem;
+            if (existingId == NPC_ID) hasShop = true;
+            if (existingId == NPC_SPEED_ID) hasSpeed = true;
         }
-        Npc npc = new Npc();
-        npc.iditem = NPC_ID;
-        npc.name = "Siêu Thị Toàn Năng";
-        npc.namegt = "Full Shop";
-        npc.chat = "Bán full vật phẩm, mua sỉ x999, mở rương x100, Tủ Trái Ác Quỷ, săn Boss & tuyệt kỹ Lv50!";
-        npc.x = x;
-        npc.y = y;
-        npc.isPerson = 1;
-        npc.typeIcon = 1;
-        npc.wBlock = 0;
-        npc.hBlock = 0;
-        npc.b3 = 0;
-        npc.dataFrame = new byte[] {42, 2};
-        npc.head = 0;
-        npc.hair = 0;
-        npc.wearing = new short[0];
-        mapTemp.npcs.add(npc);
+        if (!hasShop) {
+            Npc npc = new Npc();
+            npc.iditem = NPC_ID;
+            npc.name = "Siêu Thị Toàn Năng";
+            npc.namegt = "Full Shop";
+            npc.chat = "Bán full vật phẩm, mua sỉ x999, mở rương x100, Tủ Trái Ác Quỷ, săn Boss & tuyệt kỹ Lv50!";
+            npc.x = x;
+            npc.y = y;
+            npc.isPerson = 1;
+            npc.typeIcon = 1;
+            npc.wBlock = 0;
+            npc.hBlock = 0;
+            npc.b3 = 0;
+            npc.dataFrame = new byte[] {42, 2};
+            npc.head = 0;
+            npc.hair = 0;
+            npc.wearing = new short[0];
+            mapTemp.npcs.add(npc);
+        }
+        if (!hasSpeed) {
+            Npc speedNpc = new Npc();
+            speedNpc.iditem = NPC_SPEED_ID;
+            speedNpc.name = "Thần Thời Gian";
+            speedNpc.namegt = "Tốc Độ";
+            speedNpc.chat = "Điều chỉnh tốc độ game 1.0x / 1.2x / 1.5x / 2.0x ngay lập tức!";
+            speedNpc.x = (short) (x + 50);
+            speedNpc.y = y;
+            speedNpc.isPerson = 1;
+            speedNpc.typeIcon = 1;
+            speedNpc.wBlock = 0;
+            speedNpc.hBlock = 0;
+            speedNpc.b3 = 0;
+            speedNpc.dataFrame = new byte[] {42, 2};
+            speedNpc.head = 0;
+            speedNpc.hair = 0;
+            speedNpc.wearing = new short[0];
+            mapTemp.npcs.add(speedNpc);
+        }
+    }
+
+    public static void sendSpeedMenu(Player p) throws IOException {
+        MenuController.send_dynamic_menu(p, NPC_SPEED_ID, "Thần Thời Gian (Tốc Độ Game)", new String[] {
+                "Tốc độ 1.0x (Chuẩn gốc)",
+                "Tốc độ 1.2x (Mặc định - Nhanh nhẹ)",
+                "Tốc độ 1.5x (Nhanh)",
+                "Tốc độ 2.0x (Siêu tốc)"
+        }, null);
+    }
+
+    public static void handleSpeedMenu(Player p, byte index) throws IOException {
+        int[] speeds = new int[] {100, 120, 150, 200};
+        String[] labels = new String[] {"1.0x (Chuẩn gốc)", "1.2x (Nhanh nhẹ)", "1.5x (Nhanh)", "2.0x (Siêu tốc)"};
+        if (index < 0 || index >= speeds.length) return;
+        Service.sendGameSpeed(p, speeds[index]);
+        Service.send_box_ThongBao_OK(p,
+                "Đã đổi tốc độ game sang " + labels[index] + "!\n(Tốc độ được tự động lưu trên máy cho lần mở game sau.)");
     }
 
     public static void sendMainMenu(Player p) throws IOException {
@@ -108,10 +153,12 @@ public final class MegaShopNpcService {
         switch (index) {
             case 0:
                 MenuController.send_dynamic_menu(p, SUBMENU_FULL_SHOP, "Shop Bán Full Vật Phẩm", new String[] {
-                        "Full Trang Bị Cam (Chọn Cấp 30..100)",
+                        "Full Trang Bị Cam MAX (2 lỗ, CT 100%, Hoàn mỹ)",
                         "Full Vật Phẩm Cat 4 (Theo Trang - Trừ 7 Trái Mới)",
                         "Full Nguyên Liệu Cat 7 (Tất Cả)",
-                        "Full Thời Trang (Mở Khóa Trực Tiếp)"
+                        "Tủ Thời Trang 102 Bộ (Xem Trước)",
+                        "Tiệm Tóc (Xem Trước)",
+                        "Thẩm Mỹ Viện / Khuôn Mặt (Xem Trước)"
                 }, null);
                 break;
             case 1:
@@ -179,7 +226,13 @@ public final class MegaShopNpcService {
                 sendFullCat7Shop(p);
                 break;
             case 3:
-                openFullFashionMenu(p);
+                ItemFashionP.show_table(p, 105);
+                break;
+            case 4:
+                ItemFashionP.show_table(p, 103);
+                break;
+            case 5:
+                ItemFashionP.show_table(p, 108);
                 break;
         }
     }
@@ -221,15 +274,15 @@ public final class MegaShopNpcService {
         p.update_money();
         for (ItemTemplate3 t : chosen) {
             Item_wear iw = new Item_wear();
-            iw.setup_template_by_id(t.id);
+            iw.setupMaxTwoHole(t.id);
             if (iw.template != null) {
                 p.item.add_item_bag3(iw);
             }
         }
         p.item.update_Inventory(-1, false);
         Service.send_box_ThongBao_OK(p,
-                "Đã mua thành công trọn bộ " + chosen.size() + " món Trang Bị Cam Lv" + reqLv
-                + "! Có thể mang tới Johny cường hóa lên tới +20.");
+                "Đã mua thành công trọn bộ " + chosen.size() + " món Trang Bị Cam MAX Lv" + reqLv
+                + " (2 lỗ khảm, Chế tác 100%, Hoàn mỹ, chỉ số MAX)! Có thể mang tới Johny cường hóa lên tới +20.");
     }
 
     private static List<ItemTemplate4> getSellableCat4Items() {
@@ -239,6 +292,8 @@ public final class MegaShopNpcService {
             if (t == null || t.name == null || t.name.isBlank()) continue;
             // Respect user's A2 preference: new Devil Fruits are drop-only (Buggy & Rương Đại Ác Quỷ)
             if (CustomContentService.isNewDevilFruit(t.id)) continue;
+            // Skip items whose icon PNG does not exist in any zoom folder so no blank slots show up
+            if (Service.resolveIconPath((byte) 4, 2000 + t.icon) == null) continue;
             list.add(t);
         }
         return list;
@@ -263,7 +318,7 @@ public final class MegaShopNpcService {
         if (start < 0 || start >= all.size()) return;
         int end = Math.min(all.size(), start + CAT4_PAGE_SIZE);
         Message m = new Message(-19);
-        m.writer().writeByte(115); // Custom full cat 4 shop type handled in Buy_Item
+        m.writer().writeByte(121); // Custom full cat 4 shop type handled in Service.buy_item (avoids Fashion 114 conflict)
         m.writer().writeUTF("Siêu Thị Cat 4 - Trang " + (pageIndex + 1));
         m.writer().writeByte(4);
         m.writer().writeShort(end - start);
@@ -278,7 +333,7 @@ public final class MegaShopNpcService {
 
     private static void sendFullCat7Shop(Player p) throws IOException {
         Message m = new Message(-19);
-        m.writer().writeByte(114); // Full cat 7 shop handled in Service.buy_item
+        m.writer().writeByte(120); // Full cat 7 shop handled in Service.buy_item (avoids Fashion 114 conflict)
         m.writer().writeUTF("Siêu Thị Full Nguyên Liệu");
         m.writer().writeByte(7);
         m.writer().writeShort(ItemTemplate7.ENTRYS.size());

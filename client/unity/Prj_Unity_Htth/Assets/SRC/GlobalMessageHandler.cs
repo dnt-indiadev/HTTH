@@ -546,6 +546,10 @@ public class GlobalMessageHandler : Cmd_Message, IMessageHandler
             case -107:
                 GameCanvas.readMess.quickPotionOpen(msg);
                 break;
+            case -111:
+                short speedPct = msg.reader().readShort();
+                Main.SetGameSpeed((float)speedPct / 100f);
+                break;
             default:
                 mSystem.outz(">>>>>>>>client k co cmd=" + msg.command);
                 break;
