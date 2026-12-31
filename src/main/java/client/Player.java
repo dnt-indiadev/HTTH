@@ -177,11 +177,11 @@ public class Player {
         this.thongthao = (short) (botLevel / 3);
         this.head = (short) (botClazz - 1);
         this.hair = (short) (botClazz + 4);
-        this.point1 = (short) (botLevel * 4);
-        this.point2 = (short) (botLevel * 3);
-        this.point3 = (short) (botLevel * 4);
-        this.point4 = (short) (botLevel * 2);
-        this.point5 = (short) (botLevel * 2);
+        this.point1 = (short) Math.min(180, botLevel * 2);
+        this.point2 = (short) Math.min(180, botLevel * 2);
+        this.point3 = (short) Math.min(180, botLevel * 2);
+        this.point4 = (short) Math.min(180, botLevel * 2);
+        this.point5 = (short) Math.min(180, botLevel * 2);
         this.vang = 1_000_000L;
         this.kimcuong = 1000;
         this.type_pk = -1;
