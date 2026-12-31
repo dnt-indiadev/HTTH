@@ -92,9 +92,11 @@ public class Manager {
         a = Skill_info.EXP.length;
         //
         System.out.println("Start Service OK, " + a);
+        BotManager.start();
     }
 
     private void stop_service() {
+        BotManager.stop();
         //
         for (Map[] mapall : Map.ENTRYS) {
             for (Map map : mapall) {
@@ -231,6 +233,7 @@ public class Manager {
                     map_temp.npcs.add(npc);
                 }
                 BuffNpcService.attachToMap(map_temp);
+                MegaShopNpcService.attachToMap(map_temp);
                 js_npc.clear();
                 js_npc = (JSONArray) JSONValue.parse(rs.getString("boat"));
                 map_temp.list_boat = new ArrayList<>();
@@ -478,6 +481,7 @@ public class Manager {
             }
             rs.close();
             System.out.println("load skill ok");
+            CustomContentService.registerTemplates();
             // load item option temp
             ItemOptionTemplate.ENTRYS = new ArrayList<>();
             query = "SELECT * FROM `itemoption`;";

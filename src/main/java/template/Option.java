@@ -1,8 +1,10 @@
 package template;
 
 public class Option {
-    public static int[] PAR_PER_LEVELUP = new int[] {100, 110, 120, 130, 140, 150, 170, 190, 210,
-            230, 250, 250, 250, 250, 250, 250, 250};
+    public static int[] PAR_PER_LEVELUP = new int[] {
+            100, 110, 120, 130, 140, 150, 170, 190, 210, 230, 250,
+            255, 260, 265, 270, 280,
+            305, 335, 370, 410, 460};
     public static int[] PAR_PER_DIAL = new int[] {100, 160, 180, 210, 250, 300};
     public int id;
     private int param;
@@ -18,6 +20,7 @@ public class Option {
 
     public int getParam(int type, int tier, int isHoanMy) {
         int result = param;
+        int safeTier = Math.max(0, Math.min(tier, PAR_PER_LEVELUP.length - 1));
         switch (type) {
             case 0:
             case 1:
@@ -26,7 +29,7 @@ public class Option {
             case 4:
             case 5: {
                 if (this.id < 28) {
-                    result = (result * PAR_PER_LEVELUP[tier] * ((isHoanMy == 1) ? 110 : 100))
+                    result = (result * PAR_PER_LEVELUP[safeTier] * ((isHoanMy == 1) ? 110 : 100))
                             / 10000;
                 }
                 break;
@@ -40,9 +43,10 @@ public class Option {
             case 7: {
                 if (this.id < 28) {
                     if (this.id == 1 || this.id == 20) {
-                        result = (result * PAR_PER_DIAL[tier]) / 100;
+                        int dialTier = Math.max(0, Math.min(tier, PAR_PER_DIAL.length - 1));
+                        result = (result * PAR_PER_DIAL[dialTier]) / 100;
                     } else {
-                        result = (result * PAR_PER_LEVELUP[tier]) / 100;
+                        result = (result * PAR_PER_LEVELUP[safeTier]) / 100;
                     }
                 }
                 break;

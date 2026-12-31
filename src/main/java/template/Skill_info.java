@@ -22,7 +22,7 @@ public class Skill_info {
     // idEff 15: gay hut suc manh
     // idEff 16: gay hoang loan
     //
-    public static long[] EXP = new long[27];
+    public static long[] EXP = new long[55];
     public static int[] EXP_DEVIL = new int[] {100, 125, 167, 200, 250};
     public long exp;
     public Skill_Template temp;
@@ -35,19 +35,22 @@ public class Skill_info {
         Skill_info.EXP[3] = 60000;
         Skill_info.EXP[4] = 120000;
         for (int i = 5; i < Skill_info.EXP.length; i++) {
-            Skill_info.EXP[i] = (Skill_info.EXP[i - 1] * 15) / 10;
+            long prev = Skill_info.EXP[i - 1];
+            long next = (i < 27) ? (prev * 15L) / 10L : (prev * 115L) / 100L;
+            Skill_info.EXP[i] = Math.min(next, 2_000_000_000L);
         }
     }
 
     public int get_percent() {
-        if (exp <= 0) {
+        if (exp <= 0 || temp == null || temp.Lv_RQ <= 0) {
             return 0;
         }
-        long exp_total = Skill_info.EXP[temp.Lv_RQ - 1];
+        int idx = Math.min(temp.Lv_RQ - 1, Skill_info.EXP.length - 1);
+        long exp_total = Skill_info.EXP[idx];
         if (exp_total == 0) {
             return 0;
         }
-        return (int) ((exp * 1000L) / exp_total);
+        return (int) Math.min(1000L, (exp * 1000L) / exp_total);
     }
 
     public int get_dame(Player p) {

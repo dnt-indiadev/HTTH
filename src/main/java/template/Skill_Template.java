@@ -133,6 +133,9 @@ public class Skill_Template {
         for (int i = 0; i < Skill_Template.ENTRYS.size(); i++) {
             Skill_Template temp_ss = Skill_Template.ENTRYS.get(i);
             if (sk_info.temp.ID == temp_ss.ID && temp_ss.Lv_RQ == (sk_info.temp.Lv_RQ + 1)) {
+                if (core.CustomContentService.isExtendedIndexForClass(temp_ss.indexSkillInServer, clazz)) {
+                    result = temp_ss;
+                } else {
                 switch (clazz) {
                     case 1: {
                         if (temp_ss.indexSkillInServer >= 0 && temp_ss.indexSkillInServer < 60
@@ -175,6 +178,7 @@ public class Skill_Template {
                         break;
                     }
                 }
+                }
                 if (result != null) {
                     break;
                 }
@@ -190,7 +194,7 @@ public class Skill_Template {
             }
         }
         if (result != null && result.Lv_RQ > 0) {
-            if (result.Lv_RQ > 25) {
+            if (result.Lv_RQ > core.CustomContentService.MAX_CLASS_SKILL_LEVEL) {
                 return false;
             } else {
                 sk_info.temp = result;

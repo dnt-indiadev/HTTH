@@ -828,6 +828,72 @@ public class Service {
                     Service.send_box_ThongBao_OK(p, "Có lỗi xảy ra, hãy báo cho admin!");
                 }
             }
+        } else if (cat == -1 && TypeShop == 114) {
+            ItemTemplate7 it_template = ItemTemplate7.get_it_by_id(id);
+            if (it_template != null) {
+                if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(7, id) == 0)
+                        || ((p.item.total_item_bag_by_id(7, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
+                    Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
+                    return;
+                }
+                int rubyReq = it_template.priceruby * value;
+                if (rubyReq > 0) {
+                    if (p.get_ngoc() < rubyReq) {
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + rubyReq + " ruby");
+                        return;
+                    }
+                    p.update_ngoc(-rubyReq);
+                } else {
+                    long beriReq = (it_template.price > 0 ? (long) it_template.price : 5_000L) * value;
+                    if (p.get_vang() < beriReq) {
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(beriReq) + " beri");
+                        return;
+                    }
+                    p.update_vang(-beriReq);
+                }
+                p.update_money();
+                p.item.add_item_bag47(7, id, value);
+                Message m22 = new Message(-64);
+                m22.writer().writeUTF("Mua " + value);
+                p.conn.addmsg(m22);
+                m22.cleanup();
+                p.item.update_Inventory(-1, false);
+            }
+        } else if (cat == -1 && TypeShop == 115) {
+            if (CustomContentService.isNewDevilFruit(id)) {
+                Service.send_box_ThongBao_OK(p, "Trái Ác Quỷ mới chỉ rơi từ Vòng Quay Buggy và Rương Đại Ác Quỷ!");
+                return;
+            }
+            ItemTemplate4 it_template = ItemTemplate4.get_it_by_id(id);
+            if (it_template != null) {
+                if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(4, id) == 0)
+                        || ((p.item.total_item_bag_by_id(4, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
+                    Service.send_box_ThongBao_OK(p, "Hành trang không đủ chỗ trống!");
+                    return;
+                }
+                int rubyReq = it_template.ruby * value;
+                if (rubyReq > 0) {
+                    if (p.get_ngoc() < rubyReq) {
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + rubyReq + " ruby");
+                        return;
+                    }
+                    p.update_ngoc(-rubyReq);
+                } else {
+                    long beriReq = (it_template.beri > 0 ? (long) it_template.beri : 50_000L) * value;
+                    if (p.get_vang() < beriReq) {
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(beriReq) + " beri");
+                        return;
+                    }
+                    p.update_vang(-beriReq);
+                }
+                p.update_money();
+                p.item.add_item_bag47(4, id, value);
+                Message m22 = new Message(-64);
+                m22.writer().writeUTF("Mua " + value);
+                p.conn.addmsg(m22);
+                m22.cleanup();
+                p.item.update_Inventory(-1, false);
+            }
         } else if (cat == -1 && TypeShop == 103) {
             ItemHair ith = ItemHair.get_item(id, 103);
             if (ith != null) {

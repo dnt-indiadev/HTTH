@@ -1,7 +1,11 @@
 package activities;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import client.Player;
+import core.CustomContentService;
+import core.Manager;
 import core.Service;
 import core.Util;
 import io.Message;
@@ -286,5 +290,136 @@ public static void show_table(Player p) throws IOException {
                 break;
             }
         }
+    }
+
+    /**
+     * Bulk Buggy treasure spin (x10 / x100 / x999).
+     * Consumes exact ticket count (item4 id 232), auto-overflows into chest if bag is full,
+     * and includes rare drops for the 7 new Devil Fruits.
+     */
+    public static void spinBulk(Player p, int times) throws IOException {
+        if (times <= 0 || times > 999) {
+            return;
+        }
+        int have = p.item.total_item_bag_by_id(4, 232);
+        if (have < times) {
+            Service.send_box_ThongBao_OK(p,
+                    "Không đủ vé quay Buggy! Cần " + times + " vé, hiện có " + have + " vé.");
+            return;
+        }
+        p.item.remove_item47(4, 232, times);
+
+        long totalBeri = 0;
+        int toBagCount = 0;
+        int toBoxCount = 0;
+        int droppedCount = 0;
+        Map<String, Integer> rareSummary = new LinkedHashMap<>();
+        Map<String, Integer> newFruitSummary = new LinkedHashMap<>();
+
+        for (int t = 0; t < times; t++) {
+            boolean gotAny = false;
+            boolean gotBeri = false;
+            for (int slot = 0; slot < 3; slot++) {
+                ItemBag47 reward = VongQuay.get_random(p);
+                if (reward == null) {
+                    if (!gotBeri && 15 > Util.random(120)) {
+                        int beri = (10 > Util.random(120)) ? Util.random(10_000, 20_000)
+                                : Util.random(1_000, 2_000);
+                        totalBeri += beri;
+                        gotBeri = true;
+                        gotAny = true;
+                    }
+                    continue;
+                }
+                gotAny = true;
+                byte cat = reward.category;
+                short id = reward.id;
+                int qty = Math.max(1, reward.quant);
+                if (id == -2) {
+                    cat = 7;
+                    id = 16;
+                } else if (id == -3) {
+                    cat = 7;
+                    id = 17;
+                }
+                int addStatus = addRewardBagOrBox(p, cat, id, qty);
+                if (addStatus == 1) toBagCount += qty;
+                else if (addStatus == 2) toBoxCount += qty;
+                else droppedCount += qty;
+
+                // Track notable rewards for summary
+                if ((cat == 4 && (id == 29 || id == 158 || id == 416 || id == 339 || id == 362 || id == 323
+                        || (id >= 221 && id <= 226)))
+                        || (cat == 7 && (id == 10 || id == 11 || id == 16 || id == 17))) {
+                    String name = (cat == 4)
+                            ? (ItemTemplate4.get_it_by_id(id) != null ? ItemTemplate4.get_it_by_id(id).name : ("Item4#" + id))
+                            : (ItemTemplate7.get_it_by_id(id) != null ? ItemTemplate7.get_it_by_id(id).name : ("Item7#" + id));
+                    rareSummary.put(name, rareSummary.getOrDefault(name, 0) + qty);
+                }
+            }
+            if (!gotAny) {
+                short fallbackId = (short) Util.random(2, 6);
+                int fallbackQty = Util.random(1, 6);
+                int addStatus = addRewardBagOrBox(p, (byte) 4, fallbackId, fallbackQty);
+                if (addStatus == 1) toBagCount += fallbackQty;
+                else if (addStatus == 2) toBoxCount += fallbackQty;
+                else droppedCount += fallbackQty;
+            }
+            // Rare roll for 7 new Devil Fruits (strictly rare: ~0.45% per ticket)
+            if (Util.random(220) == 0) {
+                short fruitId = CustomContentService.rollRandomNewDevilFruit();
+                String fruitName = CustomContentService.getFruitDisplayName(fruitId);
+                int addStatus = addRewardBagOrBox(p, (byte) 4, fruitId, 1);
+                if (addStatus == 1) toBagCount++;
+                else if (addStatus == 2) toBoxCount++;
+                else droppedCount++;
+                newFruitSummary.put(fruitName, newFruitSummary.getOrDefault(fruitName, 0) + 1);
+                Manager.gI().chatKTG(0,
+                        p.name + " quay Buggy trúng cực phẩm " + fruitName + "!", 5);
+            }
+        }
+
+        if (totalBeri > 0) {
+            p.update_vang(totalBeri);
+            p.update_money();
+        }
+        p.item.update_Inventory(-1, false);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Quay nhanh Buggy x").append(times).append(" hoàn tất!\n");
+        sb.append("- Đã dùng: ").append(times).append(" vé quay\n");
+        sb.append("- Tổng Beri nhận: ").append(Util.number_format(totalBeri)).append("\n");
+        sb.append("- Vật phẩm vào hành trang: ").append(toBagCount);
+        if (toBoxCount > 0) sb.append(" | Tự chuyển vào Rương: ").append(toBoxCount);
+        if (droppedCount > 0) sb.append(" | Bị tràn (cả túi & rương đầy): ").append(droppedCount);
+        if (!newFruitSummary.isEmpty()) {
+            sb.append("\n\n=== TRÁI ÁC QUỶ MỚI TRÚNG ===");
+            for (Map.Entry<String, Integer> e : newFruitSummary.entrySet()) {
+                sb.append("\n+ ").append(e.getKey()).append(" x").append(e.getValue());
+            }
+        }
+        if (!rareSummary.isEmpty()) {
+            sb.append("\n\n=== VẬT PHẨM HIẾM ===");
+            int shown = 0;
+            for (Map.Entry<String, Integer> e : rareSummary.entrySet()) {
+                if (shown++ >= 12) {
+                    sb.append("\n... và nhiều vật phẩm khác!");
+                    break;
+                }
+                sb.append("\n- ").append(e.getKey()).append(" x").append(e.getValue());
+            }
+        }
+        Service.send_box_ThongBao_OK(p, sb.toString());
+    }
+
+    /** Returns 1 if added to bag, 2 if overflowed to chest, 0 if both full. */
+    public static int addRewardBagOrBox(Player p, byte cat, short id, int quant) {
+        if (p.item.add_item_bag47(cat, id, quant)) {
+            return 1;
+        }
+        if (p.item.add_item_box47(cat, id, quant)) {
+            return 2;
+        }
+        return 0;
     }
 }

@@ -24,7 +24,10 @@ const receipt = JSON.parse(await readFile('docs/source-import.json', 'utf8'));
 // Keep the original import receipt immutable. These reviewed additions are maintained after the import;
 // content-addressed releases have their own publisher/hash validation and may grow on each publication.
 const maintainedAdditions = new Set([
+  'src/main/java/core/BotManager.java',
   'src/main/java/core/BuffNpcService.java',
+  'src/main/java/core/CustomContentService.java',
+  'src/main/java/core/MegaShopNpcService.java',
   'src/main/java/core/LiveContentRepository.java', 'src/main/java/core/LiveContentService.java',
   'src/main/java/client/InventoryExpansion.java',
   'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContent.cs', 'client/unity/Prj_Unity_Htth/Assets/SRC/LiveContent.cs.meta',

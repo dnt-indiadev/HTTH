@@ -39,6 +39,10 @@ public class MenuController {
                     BuffNpcService.sendMainMenu(p);
                     break;
                 }
+                case MegaShopNpcService.NPC_ID: {
+                    MegaShopNpcService.sendMainMenu(p);
+                    break;
+                }
                 case -140: {
                     send_dynamic_menu(p, type, "WIPPER", new String[]{"Chế tạo DIAL", "Thử thách vệ thần"},
                             null);
@@ -362,8 +366,10 @@ public class MenuController {
                     break;
                 }
                 case -133: {
-                    send_dynamic_menu(p, type, "Kho Báu",
-                            new String[]{"Vòng quay kho báu", "Hoàn mỹ - Kích ẩn", "Vòng quay ốc sên"}, null);
+                    send_dynamic_menu(p, type, "Kho Báu Buggy",
+                            new String[]{"Vòng quay kho báu (Thường)", "Hoàn mỹ - Kích ẩn", "Vòng quay ốc sên",
+                                    "Quay nhanh x10 (10 vé)", "Quay nhanh x100 (100 vé)",
+                                    "Quay nhanh x999 (999 vé)", "Mua sỉ vé quay (x10 / x100 / x999)"}, null);
                     break;
                 }
                 case -105:
@@ -557,6 +563,58 @@ public class MenuController {
                 }
                 case BuffNpcService.SUBMENU_TELEPORT_ID: {
                     BuffNpcService.handleTeleportSubmenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.NPC_ID: {
+                    MegaShopNpcService.handleMainMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_FULL_SHOP: {
+                    MegaShopNpcService.handleFullShopMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_WHOLESALE: {
+                    MegaShopNpcService.handleWholesaleMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_BULK_CHEST: {
+                    MegaShopNpcService.handleBulkChestMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_WARDROBE: {
+                    MegaShopNpcService.handleWardrobeSelect(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_BOSS: {
+                    MegaShopNpcService.handleBossMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_ULTIMATE_SKILLS: {
+                    MegaShopNpcService.handleUltimateSkillsMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_BAG_TOOLS: {
+                    MegaShopNpcService.handleBagToolsMenu(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_BUGGY_TICKET_BUY: {
+                    MegaShopNpcService.handleBuggyTicketWholesale(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_FULL_CAT4_PAGES: {
+                    MegaShopNpcService.handleFullCat4Page(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_FULL_EQUIP_TIER: {
+                    MegaShopNpcService.handleFullEquipTier(p, index);
+                    break;
+                }
+                case MegaShopNpcService.SUBMENU_FULL_FASHION_PAGES: {
+                    MegaShopNpcService.handleFullFashionBuy(p, index);
+                    break;
+                }
+                case UpgradeDevil.SUBMENU_BATCH10_SKILL: {
+                    UpgradeDevil.handleBatch10Select(p, index);
                     break;
                 }
                 case 976: {
@@ -1152,6 +1210,10 @@ public class MenuController {
                         case 1:
                         case 2: {
                             UpgradeDevil.show_table(p, index);
+                            break;
+                        }
+                        case 3: {
+                            UpgradeDevil.openBatch10Menu(p);
                             break;
                         }
                     }
@@ -1990,6 +2052,22 @@ public class MenuController {
                 Service.send_box_ThongBao_OK(p, "Chức năng chưa ra mắt");
                 break;
             }
+            case 3: {
+                VongQuay.spinBulk(p, 10);
+                break;
+            }
+            case 4: {
+                VongQuay.spinBulk(p, 100);
+                break;
+            }
+            case 5: {
+                VongQuay.spinBulk(p, 999);
+                break;
+            }
+            case 6: {
+                MegaShopNpcService.openBuggyTicketWholesaleMenu(p);
+                break;
+            }
         }
     }
 
@@ -2132,8 +2210,9 @@ public class MenuController {
     private static void Menu_Johny(Player p, byte index) throws IOException {
         if (p.map.template.id == 25 && index == 5) { // cuong hoa ac quy
             send_dynamic_menu(p, 32002, "Cường hóa ác quỷ",
-                    new String[]{"Cửa hàng đá khảm", "Cường hóa Rương ác quỷ", "Cường hóa Kỹ năng"},
-                    new short[]{129, 155, 156});
+                    new String[]{"Cửa hàng đá khảm", "Cường hóa Rương ác quỷ", "Cường hóa Kỹ năng",
+                            "Đập nhanh kỹ năng x10 liên tục"},
+                    new short[]{129, 155, 156, 156});
         } else {
             switch (index) {
                 case 0: {

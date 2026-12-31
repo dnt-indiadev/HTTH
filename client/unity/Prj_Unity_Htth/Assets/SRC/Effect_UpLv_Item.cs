@@ -2,7 +2,7 @@ public class Effect_UpLv_Item
 {
 	private int wnew = 1;
 
-	private int[][] colorBorder = new int[8][]
+	private int[][] colorBorder = new int[11][]
 	{
 		new int[7] { 16777215, 16777215, 15724527, 15724527, 12698049, 12698049, 10526880 },
 		new int[7] { 2684726, 2684726, 2481970, 2481970, 2213420, 2213420, 2529579 },
@@ -10,13 +10,18 @@ public class Effect_UpLv_Item
 		new int[7] { 16580155, 16580155, 15264311, 15264311, 13948466, 13948466, 11184937 },
 		new int[7] { 16122935, 16122935, 14746675, 14746675, 13304878, 13304878, 11272999 },
 		new int[7] { 1832452, 1832452, 16122935, 16122935, 16777215, 16777215, 15724527 },
-		new int[7] { 1832452, 1832452, 16122935, 2684726, 16777215, 16777215, 15724527 },
-		new int[7] { 1832452, 1832452, 16122935, 2684726, 11830015, 16777215, 15724527 }
+		new int[7] { 62975, 62975, 16766720, 16766720, 16777215, 62975, 58879 },
+		new int[7] { 16723555, 16723555, 16755200, 16755200, 16777215, 16723555, 16718144 },
+		new int[7] { 13073919, 13073919, 58879, 58879, 16777215, 13073919, 10494192 },
+		new int[7] { 16777215, 16766720, 16731647, 58879, 16766720, 16777215, 16766720 },
+		new int[7] { 16723555, 16766720, 62975, 13073919, 16777215, 16731647, 16766720 }
 	};
 
 	private int[] size = new int[6] { 2, 1, 1, 1, 1, 1 };
 
 	private int[] size15 = new int[8] { 2, 2, 1, 1, 1, 1, 1, 1 };
+
+	private int[] size20 = new int[10] { 3, 2, 2, 2, 1, 1, 1, 1, 1, 1 };
 
 	private int valueTest;
 
@@ -33,7 +38,18 @@ public class Effect_UpLv_Item
 		int num2 = lv;
 		if (isBorder)
 		{
-			if (upgrade >= 11)
+			if (upgrade >= 16)
+			{
+				int pulseIdx = 6 + (GameCanvas.gameTick / 3 + (upgrade - 16)) % 5;
+				g.setColor(colorBorder[pulseIdx][6]);
+				g.drawRect(x - w / 2 - lech, y - w / 2 - lech, w, w);
+				if (upgrade >= 18)
+				{
+					g.setColor(colorBorder[10][GameCanvas.gameTick / 2 % 6]);
+					g.drawRect(x - w / 2 - lech + 1, y - w / 2 - lech + 1, w - 2, w - 2);
+				}
+			}
+			else if (upgrade >= 11)
 			{
 				g.setColor(colorBorder[GameCanvas.gameTick / 6 % 5][6]);
 				g.drawRect(x - w / 2 - lech, y - w / 2 - lech, w, w);
@@ -44,7 +60,7 @@ public class Effect_UpLv_Item
 				g.drawRect(x - w / 2 - lech, y - w / 2 - lech, w, w);
 			}
 		}
-		int[] array = ((upgrade < 11) ? size : size15);
+		int[] array = ((upgrade >= 16) ? size20 : ((upgrade < 11) ? size : size15));
 		for (int i = num; i < array.Length; i++)
 		{
 			int num3 = upgradeEffectX(GameCanvas.gameTick - i * wnew, w);
@@ -183,6 +199,26 @@ public class Effect_UpLv_Item
 		{
 			return 4;
 		}
-		return 5;
+		if (up <= 15)
+		{
+			return 5;
+		}
+		if (up == 16)
+		{
+			return 6;
+		}
+		if (up == 17)
+		{
+			return 7;
+		}
+		if (up == 18)
+		{
+			return 8;
+		}
+		if (up == 19)
+		{
+			return 9;
+		}
+		return 10;
 	}
 }

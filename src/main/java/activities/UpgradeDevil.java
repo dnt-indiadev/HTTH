@@ -1,7 +1,11 @@
 package activities;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import client.Player;
+import core.CustomContentService;
+import core.MenuController;
 import core.Service;
 import core.Util;
 import io.Message;
@@ -309,5 +313,109 @@ public class UpgradeDevil {
                 Service.send_box_ThongBao_OK(p, "Chừa ít nhất một ô trống để ghép vật phẩm này");
             }
         }
+    }
+
+    public static final short SUBMENU_BATCH10_SKILL = 9310;
+
+    /** Opens a menu at Làng Syrup (Johny) to pick a skill for 10x consecutive upgrades. */
+    public static void openBatch10Menu(Player p) throws IOException {
+        List<Skill_info> candidates = getUpgradeableSkills(p);
+        if (candidates.isEmpty()) {
+            Service.send_box_ThongBao_OK(p, "Tất cả kỹ năng của bạn đã đạt cường hóa tối đa (cấp 5) hoặc chưa có kỹ năng phù hợp!");
+            return;
+        }
+        String[] labels = new String[candidates.size()];
+        for (int i = 0; i < candidates.size(); i++) {
+            Skill_info sk = candidates.get(i);
+            labels[i] = sk.temp.name + " [Lv" + sk.lvdevil + " - " + sk.devilpercent + "%] (Đập x10)";
+        }
+        MenuController.send_dynamic_menu(p, SUBMENU_BATCH10_SKILL,
+                "Đập Skill x10 Làng Syrup (10 Đá + 50k Beri/lần)", labels, null);
+    }
+
+    private static List<Skill_info> getUpgradeableSkills(Player p) {
+        List<Skill_info> list = new ArrayList<>();
+        for (Skill_info sk : p.skill_point) {
+            if (sk.temp == null || sk.temp.Lv_RQ <= 0) continue;
+            if (sk.temp.typeSkill == 1 && sk.lvdevil < 5) {
+                list.add(sk);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Runs up to 10 consecutive skill upgrades using exact original costs (10 Đá Ác Quỷ + 50,000 Beri)
+     * and exact original success rate (50/120), stopping immediately on max level 5 or missing resources.
+     */
+    public static void handleBatch10Select(Player p, int menuIndex) throws IOException {
+        List<Skill_info> candidates = getUpgradeableSkills(p);
+        if (menuIndex < 0 || menuIndex >= candidates.size()) {
+            return;
+        }
+        Skill_info sk = candidates.get(menuIndex);
+        int startLv = sk.lvdevil;
+        int startPct = sk.devilpercent;
+        int attempts = 0;
+        int successes = 0;
+        int stonesUsed = 0;
+        long beriUsed = 0;
+        String stopReason = "Hoàn tất 10 lần đập liên tục.";
+
+        for (int i = 0; i < 10; i++) {
+            if (sk.lvdevil >= 5) {
+                stopReason = "Dừng sớm vì kỹ năng đã đạt cấp tối đa (Cấp 5)!";
+                break;
+            }
+            if (p.item.total_item_bag_by_id(7, 9) < 10) {
+                stopReason = "Dừng sớm vì hết Đá Ác Quỷ (cần 10 viên/lần).";
+                break;
+            }
+            if (p.get_vang() < 50_000) {
+                stopReason = "Dừng sớm vì không đủ 50.000 Beri/lần.";
+                break;
+            }
+            int percentGain = (sk.lvdevil == 0) ? 10
+                    : ((sk.lvdevil == 1) ? 8
+                    : ((sk.lvdevil == 2) ? 6
+                    : ((sk.lvdevil == 3) ? 5 : 4)));
+            p.update_vang(-50_000);
+            p.item.remove_item47(7, 9, 10);
+            attempts++;
+            stonesUsed += 10;
+            beriUsed += 50_000;
+
+            boolean suc = 50 > Util.random(120);
+            if (suc) {
+                successes++;
+                sk.devilpercent += percentGain;
+                if (sk.devilpercent >= 100) {
+                    sk.devilpercent = 0;
+                    sk.lvdevil++;
+                    if (sk.lvdevil >= 5) {
+                        sk.lvdevil = 5;
+                        sk.devilpercent = 0;
+                    }
+                }
+            }
+        }
+
+        if (attempts == 0) {
+            Service.send_box_ThongBao_OK(p,
+                    "Không thể đập kỹ năng! Cần ít nhất 10 Đá Ác Quỷ và 50.000 Beri mỗi lần.");
+            return;
+        }
+        CustomContentService.snapshotCurrentDevilFruit(p);
+        p.update_money();
+        p.item.update_Inventory(-1, false);
+        p.send_skill();
+        p.update_info_to_all();
+
+        Service.send_box_ThongBao_OK(p,
+                "Kết quả đập nhanh " + sk.temp.name + ":\n"
+                + "- Số lần đã đập: " + attempts + " (Thành công: " + successes + " | Thất bại: " + (attempts - successes) + ")\n"
+                + "- Tiêu hao: " + stonesUsed + " Đá Ác Quỷ, " + Util.number_format(beriUsed) + " Beri\n"
+                + "- Trạng thái: Lv" + startLv + " (" + startPct + "%) -> Lv" + sk.lvdevil + " (" + sk.devilpercent + "%)\n"
+                + "- " + stopReason);
     }
 }

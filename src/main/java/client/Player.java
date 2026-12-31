@@ -160,10 +160,61 @@ public class Player {
     public List<GiftBox> giftTTVT;
     public byte[] tichTieuCheck = new byte[10];
     public long timeDataEff;
+    public boolean isBot = false;
 
     public Player(Session conn, String name) {
         this.conn = conn;
         this.name = name;
+    }
+
+    /** Initializes all runtime fields for an in-memory AI Bot without querying MySQL. */
+    public void initBotFields(int botIndex, byte botClazz, short botLevel) {
+        this.isBot = true;
+        this.id = -botIndex;
+        this.index_map = (short) botIndex;
+        this.clazz = botClazz;
+        this.level = botLevel;
+        this.thongthao = (short) (botLevel / 3);
+        this.head = (short) (botClazz - 1);
+        this.hair = (short) (botClazz + 4);
+        this.point1 = (short) (botLevel * 4);
+        this.point2 = (short) (botLevel * 3);
+        this.point3 = (short) (botLevel * 4);
+        this.point4 = (short) (botLevel * 2);
+        this.point5 = (short) (botLevel * 2);
+        this.vang = 1_000_000L;
+        this.kimcuong = 1000;
+        this.type_pk = -1;
+        this.typePirate = 0;
+        this.is_show_hat = true;
+        this.is_show_weapon = true;
+        this.isdie = false;
+        this.ischangemap = false;
+        this.id_meet_in_map = new HashSet<>();
+        this.list_msg_cache = new LinkedBlockingQueue<>();
+        this.list_eff = new ArrayList<>();
+        this.skill_point = new ArrayList<>();
+        this.list_can_combo = new ArrayList<>();
+        this.fashion = new ArrayList<>();
+        this.itfashionP = new ArrayList<>();
+        this.itemboat = new ArrayList<>();
+        this.daHanhTrinh = new ArrayList<>();
+        this.list_quest = new ArrayList<>();
+        this.friend_list = new ArrayList<>();
+        this.enemy_list = new ArrayList<>();
+        this.list_op_thongthao = new ArrayList<>();
+        this.my_pet = new ArrayList<>();
+        this.giftTTVT = new ArrayList<>();
+        this.wanted_chest = new Wanted_Chest[0];
+        this.it_map = new ItemMap[0];
+        this.is_combo = new byte[0];
+        this.rms = new byte[10][];
+        this.tool_upgrade = new int[] {-1, -1};
+        this.data_super_upgrade = new int[] {-1, 0, 0, 0};
+        this.time_use_skill = new HashMap<>();
+        this.date = DateTime.now();
+        this.item = new Item(this);
+        this.body = new Body(this);
     }
 
     public boolean setup() {
@@ -636,6 +687,9 @@ public class Player {
     }
 
     public static int flush(Player p, boolean print) {
+        if (p == null || p.isBot) {
+            return 1;
+        }
         // Do not let autosave snapshot half of a paid expansion.
         synchronized (p) {
             return flush_locked(p, print);
@@ -1792,10 +1846,12 @@ ps.setInt(28,p.ruby0);
 
     public void get_skill_taq_new(int id) throws IOException {
         id += 4000;
+        core.CustomContentService.snapshotCurrentDevilFruit(this);
         List<Skill_info> list_remove = new ArrayList<>();
         for (int i = 0; i < this.skill_point.size(); i++) {
             Skill_info temp = this.skill_point.get(i);
-            if (temp.temp.ID > 2000 && !(temp.temp.indexSkillInServer >= 660
+            if (core.CustomContentService.isDevilFruitSkill(temp.temp)
+                    && !(temp.temp.indexSkillInServer >= 660
                     && temp.temp.indexSkillInServer <= 666)) {
                 // exp ac quy
                 if (temp.devilpercent > 0 || temp.lvdevil > 0) {
@@ -2050,6 +2106,8 @@ ps.setInt(28,p.ruby0);
         }
         this.skill_point.addAll(list_remove);
         list_remove.clear();
+        core.CustomContentService.restoreSavedFruitUpgrades(this, (short) (id - 4000));
+        core.CustomContentService.snapshotCurrentDevilFruit(this);
         this.send_skill();
         this.update_info_to_all();
     }
@@ -2368,8 +2426,7 @@ ps.setInt(28,p.ruby0);
     }
 
     public boolean check_already_have_devil_fruit() {
-        short[] id_check = new short[]{32, 33, 34, 86, 87, 88, 90, 91, 92, 93, 160, 161, 219, 220,
-            240, 316, 317, 318, 427};
+        short[] id_check = core.CustomContentService.ALL_DEVIL_FRUIT_IDS;
         for (int i = 0; i < id_check.length; i++) {
             if (item.total_item_bag_by_id(4, id_check[i]) > 0
                     || item.total_item_box_by_id(4, id_check[i]) > 0) {

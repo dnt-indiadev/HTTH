@@ -642,11 +642,15 @@ public class UseItem {
                                 id_add = (short) ((50 > Util.random(120)) ? 240
                                         : (50 > Util.random(120)) ? 161 : 160);
                             }
+                            if (Util.random(40) == 0) {
+                                id_add = core.CustomContentService.rollRandomNewDevilFruit();
+                            }
                             if (!p.item.add_item_bag47(4, id_add, 1)) {
                                 Service.send_box_ThongBao_OK(p, "Hành trang không đủ chỗ trống!");
                                 return false;
                             }
-                            if (id_add == 240 || id_add == 161 || id_add == 160) {
+                            if (id_add == 240 || id_add == 161 || id_add == 160
+                                    || core.CustomContentService.isNewDevilFruit(id_add)) {
                                 Manager.gI().chatKTG(0,
                                         (p.name + " mở Rương đại ác quỷ nhận được "
                                         + ItemTemplate4.get_item_name(id_add)
@@ -673,7 +677,14 @@ public class UseItem {
                     case 316:
                     case 317:
                     case 318:
-                    case 427: {
+                    case 427:
+                    case 1010:
+                    case 1011:
+                    case 1012:
+                    case 1013:
+                    case 1014:
+                    case 1015:
+                    case 1016: {
 
                         Service.send_box_yesno(p, (id + 4000), "Thông báo",
                                 "Bạn có muốn sử dụng " + ItemTemplate4.get_it_by_id(id).name,

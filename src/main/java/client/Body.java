@@ -45,21 +45,47 @@ public class Body {
     private int total_param_item(int id, boolean have_eff) {
         int par = 0;
         if (id == 46 && p.item.it_body[0] != null && p.item.it_body[0].levelup > 10) {
-            par += (50 * (p.item.it_body[0].levelup - 10));
+            int over = p.item.it_body[0].levelup - 10;
+            par += (50 * over) + (over > 5 ? (over - 5) * 80 : 0);
         } else if (id == 53 && p.item.it_body[2] != null && p.item.it_body[2].levelup > 10) {
-            par += (30 * (p.item.it_body[2].levelup - 10));
+            int over = p.item.it_body[2].levelup - 10;
+            par += (30 * over) + (over > 5 ? (over - 5) * 50 : 0);
         } else if (id == 56) {
             if (p.item.it_body[1] != null && p.item.it_body[1].levelup > 10) {
-                par += (100 * (p.item.it_body[1].levelup - 10));
+                int over = p.item.it_body[1].levelup - 10;
+                par += (100 * over) + (over > 5 ? (over - 5) * 150 : 0);
             }
             if (p.item.it_body[3] != null && p.item.it_body[3].levelup > 10) {
-                par += (100 * (p.item.it_body[3].levelup - 10));
+                int over = p.item.it_body[3].levelup - 10;
+                par += (100 * over) + (over > 5 ? (over - 5) * 150 : 0);
             }
             if (p.item.it_body[5] != null && p.item.it_body[5].levelup > 10) {
-                par += (100 * (p.item.it_body[5].levelup - 10));
+                int over = p.item.it_body[5].levelup - 10;
+                par += (100 * over) + (over > 5 ? (over - 5) * 150 : 0);
             }
         } else if (id == 47 && p.item.it_body[4] != null && p.item.it_body[4].levelup > 10) {
-            par += (20 * (p.item.it_body[4].levelup - 10));
+            int over = p.item.it_body[4].levelup - 10;
+            par += (20 * over) + (over > 5 ? (over - 5) * 40 : 0);
+        }
+        // Full-set +16..+20 cosmic bonus across all 6 main slots (0..5)
+        int minFullSetLv = 99;
+        for (int s = 0; s < 6; s++) {
+            if (p.item.it_body[s] == null) {
+                minFullSetLv = 0;
+                break;
+            }
+            if (p.item.it_body[s].levelup < minFullSetLv) {
+                minFullSetLv = p.item.it_body[s].levelup;
+            }
+        }
+        if (minFullSetLv >= 16) {
+            int tier16 = minFullSetLv - 15; // 1..5 for +16..+20
+            if (id == 1) par += tier16 * 8;        // +% Tấn công
+            else if (id == 10) par += tier16 * 40; // + Chí mạng
+            else if (id == 11) par += tier16 * 50; // + ST chí mạng
+            else if (id == 13) par += tier16 * 45; // + Xuyên giáp
+            else if (id == 15) par += tier16 * 3000; // + HP tối đa
+            else if (id == 26 || id == 27) par += tier16 * 35; // + Kháng vật lý/phép
         }
         //
         for (int j = 0; j < p.item.it_body.length; j++) {
