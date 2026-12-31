@@ -41,7 +41,6 @@ public final class MegaShopNpcService {
     public static final short SUBMENU_BULK_CHEST = 9303;
     public static final short SUBMENU_WARDROBE = 9304;
     public static final short SUBMENU_BOSS = 9305;
-    public static final short SUBMENU_ULTIMATE_SKILLS = 9306;
     public static final short SUBMENU_BAG_TOOLS = 9307;
     public static final short SUBMENU_BUGGY_TICKET_BUY = 9308;
     public static final short SUBMENU_FULL_CAT4_PAGES = 9311;
@@ -84,7 +83,7 @@ public final class MegaShopNpcService {
             npc.iditem = NPC_ID;
             npc.name = "Siêu Thị Toàn Năng";
             npc.namegt = "Full Shop";
-            npc.chat = "Bán full vật phẩm, mua sỉ x999, mở rương x100, Tủ Trái Ác Quỷ, săn Boss & tuyệt kỹ Lv50!";
+            npc.chat = "Bán full vật phẩm, mua sỉ x999, mở rương x100, Tủ Trái Ác Quỷ & săn Boss!";
             npc.x = x;
             npc.y = y;
             npc.isPerson = 1;
@@ -144,8 +143,7 @@ public final class MegaShopNpcService {
                 "3. Mở Rương Nhanh x10 / x100",
                 "4. Tủ Lưu Trái Ác Quỷ (Đổi Trái Không Mất Cấp)",
                 "5. Săn Boss Đang Sống / Triệu Hồi Siêu Trùm",
-                "6. Tuyệt Kỹ Cấp 35 / 40 / 45 / 50",
-                "7. Dọn Túi Nhanh / Cất Đồ Vào Rương"
+                "6. Dọn Túi Nhanh / Cất Đồ Vào Rương"
         }, null);
     }
 
@@ -154,7 +152,7 @@ public final class MegaShopNpcService {
             case 0:
                 MenuController.send_dynamic_menu(p, SUBMENU_FULL_SHOP, "Shop Bán Full Vật Phẩm", new String[] {
                         "Full Trang Bị Cam MAX (2 lỗ, CT 100%, Hoàn mỹ)",
-                        "Full Vật Phẩm Cat 4 (Theo Trang - Trừ 7 Trái Mới)",
+                        "Full Vật Phẩm Cat 4 (Theo Trang)",
                         "Full Nguyên Liệu Cat 7 (Tất Cả)",
                         "Tủ Thời Trang 102 Bộ (Xem Trước)",
                         "Tiệm Tóc (Xem Trước)",
@@ -168,13 +166,13 @@ public final class MegaShopNpcService {
                         "Đá Ác Quỷ x100 (500.000 Beri)",
                         "Đá Ác Quỷ x999 (4.995.000 Beri)",
                         "Búa Đục Túi Cấp 1 x100 (500 Ruby)",
-                        "Combo Siêu Cường Hóa +11..+20 (x500 Bột + x50 Mai Rùa/Khiên/Thiên Thạch)",
+                        "Combo Siêu Cường Hóa +11..+15 (x500 Bột + x50 Mai Rùa/Khiên/Thiên Thạch)",
                         "Full Đá Hải Thạch Cấp 1-6 (mỗi loại x50 - 1.000 Ruby)"
                 }, null);
                 break;
             case 2:
                 MenuController.send_dynamic_menu(p, SUBMENU_BULK_CHEST, "Mở Rương Nhanh x10 / x100", new String[] {
-                        "Mở Rương Đại Ác Quỷ x10 (ID 158 - Có Tỷ Lệ 7 Trái Mới)",
+                        "Mở Rương Đại Ác Quỷ x10 (ID 158)",
                         "Mở Rương Đại Ác Quỷ x100 (ID 158 - Tự Cất Vào Rương)",
                         "Mở Rương Ác Quỷ x10 (ID 29)",
                         "Mở Rương Ác Quỷ x100 (ID 29)",
@@ -189,15 +187,6 @@ public final class MegaShopNpcService {
                 openBossMenu(p);
                 break;
             case 5:
-                MenuController.send_dynamic_menu(p, SUBMENU_ULTIMATE_SKILLS, "Kỹ Năng Cấp 35 / 40 / 45 / 50", new String[] {
-                        "Mở Khóa Tuyệt Kỹ Mới Lv 35 / 40 / 45 / 50 (Theo Hệ Phái)",
-                        "Đột Phá Kỹ Năng Chính Lên Cấp 35 (Yêu Cầu Lv 35)",
-                        "Đột Phá Kỹ Năng Chính Lên Cấp 40 (Yêu Cầu Lv 40)",
-                        "Đột Phá Kỹ Năng Chính Lên Cấp 45 (Yêu Cầu Lv 45)",
-                        "Đột Phá Kỹ Năng Chính Lên Cấp 50 (Yêu Cầu Lv 50)"
-                }, null);
-                break;
-            case 6:
                 MenuController.send_dynamic_menu(p, SUBMENU_BAG_TOOLS, "Dọn Túi Nhanh", new String[] {
                         "Bán Rác Trang Bị Trắng/Xanh Chưa Cường Hóa (+0)",
                         "Bán Rác Trang Bị Trắng/Xanh/Tím Chưa Cường Hóa (+0)",
@@ -282,7 +271,7 @@ public final class MegaShopNpcService {
         p.item.update_Inventory(-1, false);
         Service.send_box_ThongBao_OK(p,
                 "Đã mua thành công trọn bộ " + chosen.size() + " món Trang Bị Cam MAX Lv" + reqLv
-                + " (2 lỗ khảm, Chế tác 100%, Hoàn mỹ, chỉ số MAX)! Có thể mang tới Johny cường hóa lên tới +20.");
+                + " (2 lỗ khảm, Chế tác 100%, Hoàn mỹ, chỉ số MAX)! Có thể mang tới Johny cường hóa lên tới +15.");
     }
 
     private static List<ItemTemplate4> getSellableCat4Items() {
@@ -290,8 +279,6 @@ public final class MegaShopNpcService {
         for (int i = 0; i < ItemTemplate4.ENTRYS.size(); i++) {
             ItemTemplate4 t = ItemTemplate4.ENTRYS.get(i);
             if (t == null || t.name == null || t.name.isBlank()) continue;
-            // Respect user's A2 preference: new Devil Fruits are drop-only (Buggy & Rương Đại Ác Quỷ)
-            if (CustomContentService.isNewDevilFruit(t.id)) continue;
             // Skip items whose icon PNG does not exist in any zoom folder so no blank slots show up
             if (Service.resolveIconPath((byte) 4, 2000 + t.icon) == null) continue;
             list.add(t);
@@ -419,7 +406,7 @@ public final class MegaShopNpcService {
                 VongQuay.addRewardBagOrBox(p, (byte) 7, (short) 11, 50);  // Thiên thạch may mắn
                 p.item.update_Inventory(-1, false);
                 Service.send_box_ThongBao_OK(p,
-                        "Đã mua Combo Siêu Cường Hóa +11..+20 (x500 Bột CH/Tím/Vàng + x50 Mai Rùa/Khiên/Thiên Thạch)!");
+                        "Đã mua Combo Siêu Cường Hóa +11..+15 (x500 Bột CH/Tím/Vàng + x50 Mai Rùa/Khiên/Thiên Thạch)!");
                 break;
             }
             case 6: { // Đá Hải Thạch 1..6 x50
@@ -522,17 +509,11 @@ public final class MegaShopNpcService {
                 if (2 > Util.random(150)) {
                     rewardId = (short) ((50 > Util.random(120)) ? 240 : (50 > Util.random(120)) ? 161 : 160);
                 }
-                if (Util.random(35) == 0) {
-                    rewardId = CustomContentService.rollRandomNewDevilFruit();
-                }
             }
             int dest = VongQuay.addRewardBagOrBox(p, (byte) 4, rewardId, 1);
             if (dest == 2) toBox++;
             String name = CustomContentService.getFruitDisplayName(rewardId);
             summary.put(name, summary.getOrDefault(name, 0) + 1);
-            if (CustomContentService.isNewDevilFruit(rewardId)) {
-                Manager.gI().chatKTG(0, p.name + " mở nhanh Rương Đại Ác Quỷ trúng " + name + "!", 5);
-            }
         }
         p.item.update_Inventory(-1, false);
         StringBuilder sb = new StringBuilder("Đã mở nhanh " + openCount + " rương:\n");
@@ -676,41 +657,6 @@ public final class MegaShopNpcService {
         Service.send_box_ThongBao_OK(p,
                 "Đã dịch chuyển tới " + target.mob.mob_template.name + " tại "
                 + bossMap.template.name + " Khu " + (bossMap.zone_id + 1) + "!");
-    }
-
-    // ==================== ULTIMATE SKILLS LV 35 / 40 / 45 / 50 ====================
-
-    public static void handleUltimateSkillsMenu(Player p, byte index) throws IOException {
-        if (index == 0) {
-            if (p.level < 35) {
-                Service.send_box_ThongBao_OK(p, "Cần đạt tối thiểu Lv 35 để mở khóa Tuyệt Kỹ mới (Lv 35/40/45/50)!");
-                return;
-            }
-            int added = CustomContentService.unlockUltimateSkills(p);
-            if (added > 0) {
-                Service.send_box_ThongBao_OK(p,
-                        "Đã mở khóa thành công " + added + " Tuyệt Kỹ mới theo hệ phái! Mở bảng Kỹ năng để gán phím tắt và dùng ngay.");
-            } else {
-                Service.send_box_ThongBao_OK(p,
-                        "Bạn đã mở khóa hết các Tuyệt Kỹ phù hợp với cấp độ hiện tại (Lv " + p.level
-                        + "). Các mốc mở khóa là Lv 35, 40, 45 và 50.");
-            }
-            return;
-        }
-        int[] milestones = new int[] {35, 40, 45, 50};
-        int mIdx = index - 1;
-        if (mIdx < 0 || mIdx >= milestones.length) return;
-        int targetLv = milestones[mIdx];
-        if (p.level < targetLv) {
-            Service.send_box_ThongBao_OK(p, "Nhân vật cần đạt Lv " + targetLv + " trở lên mới có thể đột phá kỹ năng lên cấp " + targetLv + "!");
-            return;
-        }
-        int upgraded = CustomContentService.upgradeCoreSkillsToLevel(p, targetLv);
-        int ultAdded = CustomContentService.unlockUltimateSkills(p);
-        Service.send_box_ThongBao_OK(p,
-                "Đột phá kỹ năng mốc Lv " + targetLv + " hoàn tất!\n"
-                + "- Kỹ năng cơ bản tăng thêm: " + upgraded + " cấp (kèm hiệu ứng chiêu mới)\n"
-                + "- Tuyệt kỹ mới mở khóa thêm: " + ultAdded);
     }
 
     // ==================== BAG CLEANER & AUTO-STORE ====================

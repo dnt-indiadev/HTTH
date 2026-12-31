@@ -3160,11 +3160,6 @@ public class MainObject : AvMain
         {
             return;
         }
-        if (indexFullSet >= 6)
-        {
-            CustomVfx.PaintCharacterAuraBack(g, x2, y2, indexFullSet);
-            return;
-        }
         int num = GameCanvas.gameTick / 5 % 3;
         int num2 = 0;
         if (indexFullSet == 5)
@@ -3205,11 +3200,6 @@ public class MainObject : AvMain
     {
         if (indexFullSet <= 0)
         {
-            return;
-        }
-        if (indexFullSet >= 6)
-        {
-            CustomVfx.PaintCharacterAuraFront(g, x2, y2, indexFullSet);
             return;
         }
         int num = GameCanvas.gameTickChia4 % 3;

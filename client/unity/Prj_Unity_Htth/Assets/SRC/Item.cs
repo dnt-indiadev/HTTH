@@ -73,13 +73,12 @@ public class Item : MainItem
 		{
 			addInfo(T.khoagiaodich, 3);
 		}
-		if (LvUpgrade >= 11 && LvUpgrade <= 20 && typeSpec != 1)
+		if (LvUpgrade >= 11 && LvUpgrade <= 15 && typeSpec != 1)
 		{
 			addInfo(T.thongtinfullset, 5, infoShow.HARDCODE_PAINT_CENTER);
-			sbyte color = (sbyte)((LvUpgrade >= 16) ? 6 : 7);
-			int clampedSet = (LvUpgrade <= 15) ? LvUpgrade : 15;
-			addInfo(T.fullset + LvUpgrade, color, (sbyte)(90 + clampedSet));
-			for (int j = 0; j < clampedSet - 10; j++)
+			sbyte color = 7;
+			addInfo(T.fullset + LvUpgrade, color, (sbyte)(90 + LvUpgrade));
+			for (int j = 0; j < LvUpgrade - 10; j++)
 			{
 				sbyte b = (sbyte)(101 + j);
 				if (b > 105)
@@ -91,12 +90,6 @@ public class Item : MainItem
 				{
 					addInfo(T.mFullSet[j + 1], color, b);
 				}
-			}
-			if (LvUpgrade >= 16)
-			{
-				int tier16 = LvUpgrade - 15;
-				addInfo("Thần Cấp +" + LvUpgrade + ": +" + (tier16 * 8) + "% Công, +" + (tier16 * 3000) + " HP", 6);
-				addInfo("+" + (tier16 * 40) + " Chí mạng, +" + (tier16 * 45) + " Xuyên giáp", 6);
 			}
 		}
 		addInfo(T.thongtinchiso, 5, infoShow.HARDCODE_PAINT_CENTER_CHI_SO);

@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import client.Player;
-import core.CustomContentService;
-import core.Manager;
 import core.Service;
 import core.Util;
 import io.Message;
@@ -314,7 +312,6 @@ public static void show_table(Player p) throws IOException {
         int toBoxCount = 0;
         int droppedCount = 0;
         Map<String, Integer> rareSummary = new LinkedHashMap<>();
-        Map<String, Integer> newFruitSummary = new LinkedHashMap<>();
 
         for (int t = 0; t < times; t++) {
             boolean gotAny = false;
@@ -365,18 +362,6 @@ public static void show_table(Player p) throws IOException {
                 else if (addStatus == 2) toBoxCount += fallbackQty;
                 else droppedCount += fallbackQty;
             }
-            // Rare roll for 7 new Devil Fruits (strictly rare: ~0.45% per ticket)
-            if (Util.random(220) == 0) {
-                short fruitId = CustomContentService.rollRandomNewDevilFruit();
-                String fruitName = CustomContentService.getFruitDisplayName(fruitId);
-                int addStatus = addRewardBagOrBox(p, (byte) 4, fruitId, 1);
-                if (addStatus == 1) toBagCount++;
-                else if (addStatus == 2) toBoxCount++;
-                else droppedCount++;
-                newFruitSummary.put(fruitName, newFruitSummary.getOrDefault(fruitName, 0) + 1);
-                Manager.gI().chatKTG(0,
-                        p.name + " quay Buggy trúng cực phẩm " + fruitName + "!", 5);
-            }
         }
 
         if (totalBeri > 0) {
@@ -392,12 +377,6 @@ public static void show_table(Player p) throws IOException {
         sb.append("- Vật phẩm vào hành trang: ").append(toBagCount);
         if (toBoxCount > 0) sb.append(" | Tự chuyển vào Rương: ").append(toBoxCount);
         if (droppedCount > 0) sb.append(" | Bị tràn (cả túi & rương đầy): ").append(droppedCount);
-        if (!newFruitSummary.isEmpty()) {
-            sb.append("\n\n=== TRÁI ÁC QUỶ MỚI TRÚNG ===");
-            for (Map.Entry<String, Integer> e : newFruitSummary.entrySet()) {
-                sb.append("\n+ ").append(e.getKey()).append(" x").append(e.getValue());
-            }
-        }
         if (!rareSummary.isEmpty()) {
             sb.append("\n\n=== VẬT PHẨM HIẾM ===");
             int shown = 0;

@@ -897,10 +897,6 @@ public class Service {
                 Service.send_box_ThongBao_OK(p, "Không tìm thấy nguyên liệu #" + id);
             }
         } else if (cat == -1 && TypeShop == 121) {
-            if (CustomContentService.isNewDevilFruit(id)) {
-                Service.send_box_ThongBao_OK(p, "Trái Ác Quỷ mới chỉ rơi từ Vòng Quay Buggy và Rương Đại Ác Quỷ!");
-                return;
-            }
             ItemTemplate4 it_template = ItemTemplate4.get_it_by_id(id);
             if (it_template != null) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(4, id) == 0)

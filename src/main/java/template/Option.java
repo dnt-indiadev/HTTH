@@ -1,10 +1,8 @@
 package template;
 
 public class Option {
-    public static int[] PAR_PER_LEVELUP = new int[] {
-            100, 110, 120, 130, 140, 150, 170, 190, 210, 230, 250,
-            255, 260, 265, 270, 280,
-            305, 335, 370, 410, 460};
+    public static int[] PAR_PER_LEVELUP = new int[] {100, 110, 120, 130, 140, 150, 170, 190, 210,
+            230, 250, 250, 250, 250, 250, 250, 250};
     public static int[] PAR_PER_DIAL = new int[] {100, 160, 180, 210, 250, 300};
     public int id;
     private int param;

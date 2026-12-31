@@ -186,7 +186,7 @@ public final class BotManager {
                     Item_wear iw = new Item_wear();
                     iw.setup_template_by_id(best.id);
                     if (iw.template != null) {
-                        iw.levelup = (byte) Util.random(10, 19);
+                        iw.levelup = (byte) Util.random(8, 16);
                         bot.item.it_body[typeEquip] = iw;
                     }
                 }
@@ -211,16 +211,6 @@ public final class BotManager {
                 if (st != null) {
                     Skill_info sk = new Skill_info();
                     sk.temp = st;
-                    sk.exp = 0;
-                    bot.skill_point.add(sk);
-                }
-            }
-            if (level >= 35) {
-                int[] ults = CustomContentService.getUltimateSkillIndicesForClass(clazz);
-                Skill_Template ult = Skill_Template.get_temp(ults[0], 0);
-                if (ult != null) {
-                    Skill_info sk = new Skill_info();
-                    sk.temp = ult;
                     sk.exp = 0;
                     bot.skill_point.add(sk);
                 }

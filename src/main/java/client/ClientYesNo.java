@@ -2923,16 +2923,6 @@ public class ClientYesNo {
                     }
                     break;
                 }
-                case 5010:
-                case 5011:
-                case 5012:
-                case 5013:
-                case 5014:
-                case 5015:
-                case 5016: {
-                    core.CustomContentService.eatNewDevilFruit(p, (short) (id - 4000));
-                    break;
-                }
                 case 1: {
                     if (p.item_to_kham_ngoc != null) {
                         int vang_req = 0;

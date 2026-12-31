@@ -22,7 +22,7 @@ public class Skill_info {
     // idEff 15: gay hut suc manh
     // idEff 16: gay hoang loan
     //
-    public static long[] EXP = new long[55];
+    public static long[] EXP = new long[27];
     public static int[] EXP_DEVIL = new int[] {100, 125, 167, 200, 250};
     public long exp;
     public Skill_Template temp;
@@ -35,9 +35,7 @@ public class Skill_info {
         Skill_info.EXP[3] = 60000;
         Skill_info.EXP[4] = 120000;
         for (int i = 5; i < Skill_info.EXP.length; i++) {
-            long prev = Skill_info.EXP[i - 1];
-            long next = (i < 27) ? (prev * 15L) / 10L : (prev * 115L) / 100L;
-            Skill_info.EXP[i] = Math.min(next, 2_000_000_000L);
+            Skill_info.EXP[i] = (Skill_info.EXP[i - 1] * 15) / 10;
         }
     }
 

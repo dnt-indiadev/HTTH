@@ -329,7 +329,7 @@ public final class BuffNpcService {
                 }
             }
             int guard = 0;
-            while (guard < 50 && Skill_Template.upgrade_skill(sk, p.clazz)) {
+            while (guard < 25 && Skill_Template.upgrade_skill(sk, p.clazz)) {
                 upgraded++;
                 guard++;
             }

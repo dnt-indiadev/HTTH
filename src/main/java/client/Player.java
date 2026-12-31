@@ -423,6 +423,9 @@ public class Player {
                 JSONArray js2 = (JSONArray) JSONValue.parse(js.get(i).toString());
                 Item_wear temp = new Item_wear();
                 Item.readUpdateItem(js2.toString(), temp);
+                if (temp.template != null && temp.template.typeEquip <= 5 && temp.levelup > 15) {
+                    temp.levelup = 15;
+                }
                 if (temp.index >= 0 && temp.index < item.bag3.length) {
                     item.bag3[temp.index] = temp;
                     item.max_bag = Math.max(item.max_bag, temp.index + 1);
@@ -435,6 +438,9 @@ public class Player {
                 Item_wear temp = new Item_wear();
                 Item.readUpdateItem(js2.toString(), temp);
                 if (temp.template != null) {
+                    if (temp.template.typeEquip <= 5 && temp.levelup > 15) {
+                        temp.levelup = 15;
+                    }
                     item.save_item_wear.add(temp);
                 }
             }
@@ -444,6 +450,9 @@ public class Player {
                 JSONArray js2 = (JSONArray) JSONValue.parse(js.get(i).toString());
                 Item_wear temp = new Item_wear();
                 Item.readUpdateItem(js2.toString(), temp);
+                if (temp.template != null && temp.template.typeEquip <= 5 && temp.levelup > 15) {
+                    temp.levelup = 15;
+                }
                 if (temp.index >= 0 && temp.index < item.box3.length) {
                     item.box3[temp.index] = temp;
                     item.max_box = Math.max(item.max_box, temp.index + 1);
@@ -461,6 +470,9 @@ public class Player {
                         item.it_heart = temp;
                         item.it_heart.typelock = 1;
                     } else {
+                        if (temp.template != null && temp.template.typeEquip <= 5 && temp.levelup > 15) {
+                            temp.levelup = 15;
+                        }
                         item.it_body[temp.index] = temp;
                     }
                 }
@@ -473,7 +485,8 @@ public class Player {
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
                 temp.quant = Short.parseShort(js2.get(2).toString());
-                if (temp.quant > 0) {
+                if (temp.quant > 0 && !(temp.category == 4
+                        && core.CustomContentService.isRemovedNewDevilFruit(temp.id))) {
                     item.bag47.add(temp);
                 }
             }
@@ -485,7 +498,8 @@ public class Player {
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
                 temp.quant = Short.parseShort(js2.get(2).toString());
-                if (temp.quant > 0) {
+                if (temp.quant > 0 && !(temp.category == 4
+                        && core.CustomContentService.isRemovedNewDevilFruit(temp.id))) {
                     item.box47.add(temp);
                 }
             }
@@ -498,6 +512,8 @@ public class Player {
                 temp.id = Short.parseShort(js2.get(1).toString());
                 temp.quant = Short.parseShort(js2.get(2).toString());
                 if (temp.quant > 0
+                        && !(temp.category == 4
+                                && core.CustomContentService.isRemovedNewDevilFruit(temp.id))
                         && ((temp.category == 4 && temp.id > 28) || (temp.category == 7))) {
                     item.save_item_47.add(temp);
                 }
@@ -529,8 +545,25 @@ public class Player {
                 JSONArray js2 = (JSONArray) JSONValue.parse(js.get(i).toString());
                 Skill_info skill_add = new Skill_info();
                 skill_add.exp = Long.parseLong(js2.get(1).toString());
-                skill_add.temp = Skill_Template.get_temp(Short.parseShort(js2.get(0).toString()),
+                short rawIdx = Short.parseShort(js2.get(0).toString());
+                skill_add.temp = core.CustomContentService.resolveLegacySkillTemplate(rawIdx, this.clazz,
                         skill_add.exp);
+                if (skill_add.temp == null) {
+                    continue;
+                }
+                if (skill_add.temp.ID < 2000) {
+                    boolean dup = false;
+                    for (int s = 0; s < skill_point.size(); s++) {
+                        if (skill_point.get(s).temp != null
+                                && skill_point.get(s).temp.ID == skill_add.temp.ID) {
+                            dup = true;
+                            break;
+                        }
+                    }
+                    if (dup) {
+                        continue;
+                    }
+                }
                 skill_add.lvdevil = Byte.parseByte(js2.get(2).toString());
                 skill_add.devilpercent = Byte.parseByte(js2.get(3).toString());
                 skill_point.add(skill_add);
@@ -1860,8 +1893,7 @@ ps.setInt(28,p.ruby0);
         List<Skill_info> list_remove = new ArrayList<>();
         for (int i = 0; i < this.skill_point.size(); i++) {
             Skill_info temp = this.skill_point.get(i);
-            if (core.CustomContentService.isDevilFruitSkill(temp.temp)
-                    && !(temp.temp.indexSkillInServer >= 660
+            if (temp.temp.ID > 2000 && !(temp.temp.indexSkillInServer >= 660
                     && temp.temp.indexSkillInServer <= 666)) {
                 // exp ac quy
                 if (temp.devilpercent > 0 || temp.lvdevil > 0) {
@@ -2195,19 +2227,6 @@ ps.setInt(28,p.ruby0);
     }
 
     public byte get_index_full_set() {
-        int maxTier16 = 0;
-        for (int j = 0; j < 6; j++) {
-            Item_wear it = this.item.it_body[j];
-            if (it != null && it.levelup >= 16) {
-                int tier = Math.min(10, it.levelup - 10);
-                if (tier > maxTier16) {
-                    maxTier16 = tier;
-                }
-            }
-        }
-        if (maxTier16 >= 6) {
-            return (byte) maxTier16;
-        }
         byte result = 0;
         for (int i = 11; i <= 16; i++) {
             for (int j = 0; j < 6; j++) {
@@ -2222,7 +2241,7 @@ ps.setInt(28,p.ruby0);
                 result = 0;
             }
         }
-        return 5;
+        return 0;
     }
 
     public short get_percent_mana_use_skill() {
@@ -2449,7 +2468,8 @@ ps.setInt(28,p.ruby0);
     }
 
     public boolean check_already_have_devil_fruit() {
-        short[] id_check = core.CustomContentService.ALL_DEVIL_FRUIT_IDS;
+        short[] id_check = new short[]{32, 33, 34, 86, 87, 88, 90, 91, 92, 93, 160, 161, 219, 220,
+            240, 316, 317, 318, 427};
         for (int i = 0; i < id_check.length; i++) {
             if (item.total_item_bag_by_id(4, id_check[i]) > 0
                     || item.total_item_box_by_id(4, id_check[i]) > 0) {

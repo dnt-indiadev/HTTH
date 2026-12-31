@@ -597,10 +597,6 @@ public class MenuController {
                     MegaShopNpcService.handleBossMenu(p, index);
                     break;
                 }
-                case MegaShopNpcService.SUBMENU_ULTIMATE_SKILLS: {
-                    MegaShopNpcService.handleUltimateSkillsMenu(p, index);
-                    break;
-                }
                 case MegaShopNpcService.SUBMENU_BAG_TOOLS: {
                     MegaShopNpcService.handleBagToolsMenu(p, index);
                     break;

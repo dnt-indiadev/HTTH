@@ -123,8 +123,8 @@ public class UpgradeSuperItem {
                 if (!UpgradeSuperItem.check_it_can_upgrade_super(p, it_select)) {
                     return;
                 }
-                if (it_select.levelup >= 20) {
-                    Service.send_box_ThongBao_OK(p, "Trang bị đã Cường hóa cấp tối đa (+20)!");
+                if (it_select.levelup >= 15) {
+                    Service.send_box_ThongBao_OK(p, "Trang bị đã Cường hóa cấp tối đa!");
                     return;
                 }
                 if (it_select.template.typeEquip > 7) {
