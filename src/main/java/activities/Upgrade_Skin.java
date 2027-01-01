@@ -51,7 +51,7 @@ public class Upgrade_Skin {
                 ItemTemplate4 itemTemplate4 = ItemTemplate4.get_it_by_id(list_da_kham.get(i).id);
                 m.writer().writeByte(4);
                 m.writer().writeShort(itemTemplate4.id);
-                m.writer().writeShort(list_da_kham.get(i).quant);
+                m.writer().writeShort(Math.min(list_da_kham.get(i).quant, Short.MAX_VALUE));
                 m.writer().writeUTF(itemTemplate4.name);
                 m.writer().writeShort(itemTemplate4.icon);
             } else if (list_da_kham.get(i).category == 7
@@ -59,7 +59,7 @@ public class Upgrade_Skin {
                 ItemTemplate7 itemTemplate7 = ItemTemplate7.get_it_by_id(list_da_kham.get(i).id);
                 m.writer().writeByte(7);
                 m.writer().writeShort(itemTemplate7.id);
-                m.writer().writeShort(list_da_kham.get(i).quant);
+                m.writer().writeShort(Math.min(list_da_kham.get(i).quant, Short.MAX_VALUE));
                 m.writer().writeUTF(itemTemplate7.name);
                 m.writer().writeShort(itemTemplate7.icon);
             }
@@ -120,7 +120,7 @@ public class Upgrade_Skin {
                                     ItemTemplate4.get_it_by_id(list_da_kham.get(i).id);
                             m3.writer().writeByte(4);
                             m3.writer().writeShort(itemTemplate4.id);
-                            m3.writer().writeShort(list_da_kham.get(i).quant);
+                            m3.writer().writeShort(Math.min(list_da_kham.get(i).quant, Short.MAX_VALUE));
                             m3.writer().writeUTF(itemTemplate4.name);
                             m3.writer().writeShort(itemTemplate4.icon);
                         } else if (list_da_kham.get(i).category == 7
@@ -129,7 +129,7 @@ public class Upgrade_Skin {
                                     ItemTemplate7.get_it_by_id(list_da_kham.get(i).id);
                             m3.writer().writeByte(7);
                             m3.writer().writeShort(itemTemplate7.id);
-                            m3.writer().writeShort(list_da_kham.get(i).quant);
+                            m3.writer().writeShort(Math.min(list_da_kham.get(i).quant, Short.MAX_VALUE));
                             m3.writer().writeUTF(itemTemplate7.name);
                             m3.writer().writeShort(itemTemplate7.icon);
                         }

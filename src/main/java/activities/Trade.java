@@ -209,7 +209,7 @@ public class Trade {
                             }
                             int num_in_target_bag = p.trade_target.item.total_item_bag_by_id(7, id);
                             if (num > DataTemplate.MAX_ITEM_IN_BAG
-                                    || (num_in_target_bag + num) > DataTemplate.MAX_ITEM_IN_BAG
+                                    || ((long) num_in_target_bag + num) > DataTemplate.MAX_ITEM_IN_BAG
                                     || (num_in_target_bag == 0 && (p.trade_target.item.able_bag()
                                     - p.list_item_trade3.size()
                                     - p.list_item_trade47.size()) < 1)) {
@@ -224,7 +224,7 @@ public class Trade {
                                         ItemBag47 it_add = new ItemBag47();
                                         it_add.category = 7;
                                         it_add.id = (short) id;
-                                        it_add.quant = (short) num;
+                                        it_add.quant = num;
                                         p.list_item_trade47.add(it_add);
                                         break;
                                     }
@@ -285,7 +285,7 @@ public class Trade {
                         }
                         int num_in_target_bag = p.trade_target.item.total_item_bag_by_id(4, id);
                         if (num > DataTemplate.MAX_ITEM_IN_BAG
-                                || (num_in_target_bag + num) > DataTemplate.MAX_ITEM_IN_BAG
+                                || ((long) num_in_target_bag + num) > DataTemplate.MAX_ITEM_IN_BAG
                                 || (num_in_target_bag == 0 && (p.trade_target.item.able_bag()
                                 - p.list_item_trade3.size()
                                 - p.list_item_trade47.size()) < 1)) {
@@ -311,7 +311,7 @@ public class Trade {
                                         ItemBag47 it_add = new ItemBag47();
                                         it_add.category = 4;
                                         it_add.id = (short) id;
-                                        it_add.quant = (short) num;
+                                        it_add.quant = num;
                                         p.list_item_trade47.add(it_add);
                                         break;
                                     }

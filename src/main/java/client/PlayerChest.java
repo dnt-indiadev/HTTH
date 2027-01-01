@@ -41,7 +41,7 @@ public class PlayerChest {
                 case 7: {
                     if (p.item.total_item_bag_by_id(cat, id) >= num) {
                         int num_in_box = p.item.total_item_box_by_id(cat, id);
-                        if ((num + num_in_box) > DataTemplate.MAX_ITEM_IN_BAG) {
+                        if (((long) num + num_in_box) > DataTemplate.MAX_ITEM_IN_BAG) {
                             num = DataTemplate.MAX_ITEM_IN_BAG - num_in_box;
                         }
                         if (num > 0) {
@@ -81,7 +81,7 @@ public class PlayerChest {
                 case 7: {
                     if (p.item.total_item_box_by_id(cat, id) >= num) {
                         int num_in_bag = p.item.total_item_bag_by_id(cat, id);
-                        if ((num + num_in_bag) > DataTemplate.MAX_ITEM_IN_BAG) {
+                        if (((long) num + num_in_bag) > DataTemplate.MAX_ITEM_IN_BAG) {
                             num = DataTemplate.MAX_ITEM_IN_BAG - num_in_bag;
                         }
                         if (num > 0) {

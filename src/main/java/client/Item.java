@@ -101,7 +101,7 @@ public class Item {
                 if (type == 7) entry.writer().writeByte(item.id);
                 else entry.writer().writeShort(item.id);
                 if (type == 5) entry.writer().writeUTF(DataTemplate.NamePotionquest[item.id]);
-                entry.writer().writeShort(item.quant);
+                entry.writer().writeShort(Math.min(item.quant, Short.MAX_VALUE));
                 entries.add(entry.getData());
                 entry.cleanup();
             }
@@ -402,12 +402,12 @@ public class Item {
 
     public boolean add_item_bag47(int type, int id, int num) {
         if (num <= 0) return false;
-        if ((total_item_bag_by_id(type, id) + num) > DataTemplate.MAX_ITEM_IN_BAG) {
+        if (((long) total_item_bag_by_id(type, id) + num) > DataTemplate.MAX_ITEM_IN_BAG) {
             if ((type == 4 && id > 28) || (type == 7)) {
                 ItemBag47 it_select = new ItemBag47();
                 it_select.category = (byte) type;
                 it_select.id = (short) id;
-                it_select.quant = (short) num;
+                it_select.quant = num;
                 save_item_47.add(it_select);
                 if (save_item_47.size() > 90) {
                     save_item_47.remove(0);
@@ -423,7 +423,7 @@ public class Item {
             }
         }
         if (it_select != null) {
-            if ((it_select.quant + num) <= DataTemplate.MAX_ITEM_IN_BAG) {
+            if (((long) it_select.quant + num) <= DataTemplate.MAX_ITEM_IN_BAG) {
                 it_select.quant += num;
                 return true;
             }
@@ -432,7 +432,7 @@ public class Item {
             it_select = new ItemBag47();
             it_select.category = (byte) type;
             it_select.id = (short) id;
-            it_select.quant = (short) num;
+            it_select.quant = num;
             this.bag47.add(it_select);
             return true;
         }
@@ -451,7 +451,7 @@ public class Item {
             }
         }
         if (it_select != null) {
-            if ((it_select.quant + num) <= DataTemplate.MAX_ITEM_IN_BAG) {
+            if (((long) it_select.quant + num) <= DataTemplate.MAX_ITEM_IN_BAG) {
                 it_select.quant += num;
                 return true;
             }
@@ -460,7 +460,7 @@ public class Item {
             it_select = new ItemBag47();
             it_select.category = (byte) type;
             it_select.id = (short) id;
-            it_select.quant = (short) num;
+            it_select.quant = num;
             this.box47.add(it_select);
             return true;
         }

@@ -92,7 +92,8 @@ public class MenuController {
                     break;
                 }
                 case -138: { // npc law
-                    send_dynamic_menu(p, type, "Cường hóa máu", new String[]{"Phẫu thuật", "Hướng dẫn"},
+                    send_dynamic_menu(p, type, "Cường hóa máu",
+                            new String[]{"Phẫu thuật", "Phẫu thuật nhanh x50 hit", "Hướng dẫn"},
                             null);
                     break;
                 }
@@ -623,6 +624,22 @@ public class MenuController {
                 }
                 case UpgradeDevil.SUBMENU_BATCH50_SKILL: {
                     UpgradeDevil.handleBatch50Select(p, index);
+                    break;
+                }
+                case UpgradeSuperItem.SUBMENU_SUPER_BATCH_10: {
+                    UpgradeSuperItem.handleBatchItemSelect(p, index, 10);
+                    break;
+                }
+                case UpgradeSuperItem.SUBMENU_SUPER_BATCH_20: {
+                    UpgradeSuperItem.handleBatchItemSelect(p, index, 20);
+                    break;
+                }
+                case UpgradeSuperItem.SUBMENU_SUPER_BATCH_30: {
+                    UpgradeSuperItem.handleBatchItemSelect(p, index, 30);
+                    break;
+                }
+                case UpgradeSuperItem.SUBMENU_SUPER_BATCH_MODE: {
+                    UpgradeSuperItem.handleBatchModeSelect(p, index);
                     break;
                 }
                 case 976: {
@@ -1616,6 +1633,10 @@ public class MenuController {
                 break;
             }
             case 1: {
+                UpgradeItem.upgradeHeartBatch(p, 50);
+                break;
+            }
+            case 2: {
                 String txt = "CHỨC NĂNG TÁCH TRÁI TIM\b"
                         + "Được mệnh danh là bác sĩ tử thần\nLaw chứa năng lực cực kỳ quái dị\n"
                         + "Với năng lực đó, anh ta có thể biến bất kỳ ai trở nên mạnh hơn bao giờ hết\b"
@@ -2216,6 +2237,18 @@ public class MenuController {
                 UpgradeSuperItem.show_table(p);
                 break;
             }
+            case 5: {
+                UpgradeSuperItem.openBatchMenu(p, 10);
+                break;
+            }
+            case 6: {
+                UpgradeSuperItem.openBatchMenu(p, 20);
+                break;
+            }
+            case 7: {
+                UpgradeSuperItem.openBatchMenu(p, 30);
+                break;
+            }
         }
     }
 
@@ -2228,10 +2261,19 @@ public class MenuController {
         } else {
             switch (index) {
                 case 0: {
-                    send_dynamic_menu(
-                            p, 32000, "Cường Hóa", new String[]{"Cửa hàng Nguyên liệu", "Ghép nguyên liệu",
-                                "Tách nguyên liệu", "Cường hóa đồ", "Cường hóa cao cấp"},
-                            new short[]{129, 127, 130, 131, 163});
+                    if (p.map.template.id == 25) {
+                        send_dynamic_menu(
+                                p, 32000, "Cường Hóa", new String[]{"Cửa hàng Nguyên liệu", "Ghép nguyên liệu",
+                                    "Tách nguyên liệu", "Cường hóa đồ", "Cường hóa cao cấp",
+                                    "CH Cao Cấp nhanh x10 hit", "CH Cao Cấp nhanh x20 hit",
+                                    "CH Cao Cấp nhanh x30 hit"},
+                                new short[]{129, 127, 130, 131, 163, 163, 163, 163});
+                    } else {
+                        send_dynamic_menu(
+                                p, 32000, "Cường Hóa", new String[]{"Cửa hàng Nguyên liệu", "Ghép nguyên liệu",
+                                    "Tách nguyên liệu", "Cường hóa đồ", "Cường hóa cao cấp"},
+                                new short[]{129, 127, 130, 131, 163});
+                    }
                     break;
                 }
                 case 1: {

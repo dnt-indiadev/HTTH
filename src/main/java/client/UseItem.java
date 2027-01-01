@@ -1121,7 +1121,7 @@ public class UseItem {
                 }
                 Message m2 = new Message(-13);
                 m2.writer().writeShort(id);
-                m2.writer().writeShort(p.item.total_item_bag_by_id(4, id));
+                m2.writer().writeShort(Math.min(p.item.total_item_bag_by_id(4, id), Short.MAX_VALUE));
                 p.conn.addmsg(m2);
                 m2.cleanup();
                 //

@@ -261,6 +261,81 @@ public class UpgradeItem {
         m.cleanup();
     }
 
+    /**
+     * Runs up to maxHits consecutive Law heart surgeries using exact original cost and success rate,
+     * stopping immediately on max level (+99) or insufficient Beri/Ruby.
+     */
+    public static void upgradeHeartBatch(Player p, int maxHits) throws IOException {
+        if (p.item.it_heart == null) {
+            Service.send_box_ThongBao_OK(p,
+                    "Bạn chưa tách trái tim! Hãy chọn Phẫu thuật để tách trái tim trước.");
+            return;
+        }
+        if (p.item.it_heart.levelup >= 99) {
+            Service.send_box_ThongBao_OK(p, "Quả tim đã nâng cấp đạt tối đa (+99)!");
+            return;
+        }
+        int startLv = p.item.it_heart.levelup;
+        int startCt = p.item.it_heart.valueChetac;
+        int attempts = 0;
+        int successes = 0;
+        long totalBeri = 0;
+        int totalRuby = 0;
+        String stopReason = "Hoàn tất " + maxHits + " hit phẫu thuật liên tục.";
+
+        for (int i = 0; i < maxHits; i++) {
+            if (p.item.it_heart.levelup >= 99) {
+                stopReason = "Dừng sớm vì Quả tim đã đạt cấp tối đa (+99)!";
+                break;
+            }
+            long vang_req = 1_200_000L + p.item.it_heart.levelup * 200_000L;
+            if (p.get_vang() < vang_req) {
+                stopReason = "Dừng sớm vì không đủ " + Util.number_format(vang_req) + " Beri.";
+                break;
+            }
+            int ruby_req = 0;
+            if ((p.item.it_heart.levelup % 5) == 4) {
+                ruby_req = ((p.item.it_heart.levelup / 5) + 1) * 10;
+            }
+            if (p.get_ngoc() < ruby_req) {
+                stopReason = "Dừng sớm vì không đủ " + ruby_req + " Ruby.";
+                break;
+            }
+            p.update_vang(-vang_req);
+            p.update_ngoc(-ruby_req);
+            totalBeri += vang_req;
+            totalRuby += ruby_req;
+            attempts++;
+
+            boolean suc = (530 - (p.item.it_heart.levelup * 5)) > Util.random(1200);
+            if (suc || p.item.it_heart.valueChetac == 100) {
+                p.item.it_heart.levelup++;
+                p.item.it_heart.valueChetac = 0;
+                successes++;
+            } else {
+                p.item.it_heart.valueChetac += 10;
+            }
+        }
+
+        if (attempts == 0) {
+            Service.send_box_ThongBao_OK(p, "Không thể phẫu thuật! " + stopReason);
+            return;
+        }
+        p.update_money();
+        UpgradeItem.send_heart_info(p, false);
+        p.update_info_to_all();
+
+        Service.send_box_ThongBao_OK(p,
+                "Kết quả Phẫu Thuật Tim nhanh x" + maxHits + " (Law):\n"
+                + "- Đã đập: " + attempts + " hit (Thành công: " + successes
+                + " | Thất bại: " + (attempts - successes) + ")\n"
+                + "- Cấp tim: +" + startLv + " (" + startCt + "%) -> +"
+                + p.item.it_heart.levelup + " (" + p.item.it_heart.valueChetac + "%)\n"
+                + "- Tiêu hao: " + Util.number_format(totalBeri) + " Beri"
+                + (totalRuby > 0 ? (", " + Util.number_format(totalRuby) + " Ruby") : "") + "\n"
+                + "- " + stopReason);
+    }
+
     public static void send_heart_info(Player p, boolean b) throws IOException {
         if (p.item.it_heart != null) { // send heart
             Message m = new Message(19);

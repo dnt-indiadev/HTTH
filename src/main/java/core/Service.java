@@ -773,30 +773,30 @@ public class Service {
         } else if (cat == -1 && TypeShop == 20) {
             if (ItemSell.check_item_sell_potion(id)) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(4, id) == 0)
-                        || ((p.item.total_item_bag_by_id(4, id)
+                        || (((long) p.item.total_item_bag_by_id(4, id)
                         + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
                     Service.send_box_ThongBao_OK(p, "Hành trang không đủ chỗ trống!");
                     return;
                 }
                 ItemTemplate4 it_template = ItemTemplate4.get_it_by_id(id);
                 if (it_template != null) {
-                    int vang_req = it_template.ruby * value;
-                    if (vang_req > 0) {
-                        if (p.get_ngoc() < vang_req) {
-                            Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " ruby");
+                    long rubyReq = (long) it_template.ruby * value;
+                    if (rubyReq > 0) {
+                        if (p.get_ngoc() < rubyReq) {
+                            Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(rubyReq) + " ruby");
                             return;
                         }
-                        p.update_ngoc(-vang_req);
+                        p.update_ngoc((int) -rubyReq);
                     } else {
-                        vang_req = it_template.beri * value;
-                        if (vang_req <= 0) {
+                        long beriReq = (long) it_template.beri * value;
+                        if (beriReq <= 0) {
                             return;
                         }
-                        if (p.get_vang() < vang_req) {
-                            Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " beri");
+                        if (p.get_vang() < beriReq) {
+                            Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(beriReq) + " beri");
                             return;
                         }
-                        p.update_vang(-vang_req);
+                        p.update_vang(-beriReq);
                     }
                     //
                     if (id == 43) {
@@ -810,8 +810,9 @@ public class Service {
                         Service.CountDown_Ticket(p);
                     } else {
                         p.item.add_item_bag47(4, id, value);
+                        int totalNow = p.item.total_item_bag_by_id(4, id);
                         Message m22 = new Message(-64);
-                        m22.writer().writeUTF("Mua " + value);
+                        m22.writer().writeUTF("Mua " + value + " (Có: " + Util.number_format(totalNow) + ")");
                         p.conn.addmsg(m22);
                         m22.cleanup();
                         //
@@ -825,35 +826,36 @@ public class Service {
         } else if (cat == -1 && TypeShop == 6) {
             if (ItemSell.check_item_sell_material(id)) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(7, id) == 0)
-                        || ((p.item.total_item_bag_by_id(7, id)
+                        || (((long) p.item.total_item_bag_by_id(7, id)
                         + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                     return;
                 }
                 ItemTemplate7 it_template = ItemTemplate7.get_it_by_id(id);
                 if (it_template != null) {
-                    int vang_req = it_template.priceruby * value;
-                    if (vang_req > 0) {
-                        if (p.get_ngoc() < vang_req) {
-                            Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " ruby");
+                    long rubyReq = (long) it_template.priceruby * value;
+                    if (rubyReq > 0) {
+                        if (p.get_ngoc() < rubyReq) {
+                            Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(rubyReq) + " ruby");
                             return;
                         }
-                        p.update_ngoc(-vang_req);
+                        p.update_ngoc((int) -rubyReq);
                     } else {
-                        vang_req = it_template.price * value;
-                        if (vang_req <= 0) {
+                        long beriReq = (long) it_template.price * value;
+                        if (beriReq <= 0) {
                             return;
                         }
-                        if (p.get_vang() < vang_req) {
-                            Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " beri");
+                        if (p.get_vang() < beriReq) {
+                            Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(beriReq) + " beri");
                             return;
                         }
-                        p.update_vang(-vang_req);
+                        p.update_vang(-beriReq);
                     }
                     p.update_money();
                     p.item.add_item_bag47(7, id, value);
+                    int totalNow = p.item.total_item_bag_by_id(7, id);
                     Message m22 = new Message(-64);
-                    m22.writer().writeUTF("Mua " + value);
+                    m22.writer().writeUTF("Mua " + value + " (Có: " + Util.number_format(totalNow) + ")");
                     p.conn.addmsg(m22);
                     m22.cleanup();
                     //
@@ -866,17 +868,17 @@ public class Service {
             ItemTemplate7 it_template = ItemTemplate7.get_it_by_id(id);
             if (it_template != null) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(7, id) == 0)
-                        || ((p.item.total_item_bag_by_id(7, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
+                        || (((long) p.item.total_item_bag_by_id(7, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                     return;
                 }
-                int rubyReq = it_template.priceruby * value;
+                long rubyReq = (long) it_template.priceruby * value;
                 if (rubyReq > 0) {
                     if (p.get_ngoc() < rubyReq) {
-                        Service.send_box_ThongBao_OK(p, "Không đủ " + rubyReq + " ruby");
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(rubyReq) + " ruby");
                         return;
                     }
-                    p.update_ngoc(-rubyReq);
+                    p.update_ngoc((int) -rubyReq);
                 } else {
                     long beriReq = (it_template.price > 0 ? (long) it_template.price : 5_000L) * value;
                     if (p.get_vang() < beriReq) {
@@ -887,12 +889,14 @@ public class Service {
                 }
                 p.update_money();
                 p.item.add_item_bag47(7, id, value);
+                int totalNow = p.item.total_item_bag_by_id(7, id);
                 Message m22 = new Message(-64);
-                m22.writer().writeUTF("Mua " + value);
+                m22.writer().writeUTF("Mua " + value + " (Có: " + Util.number_format(totalNow) + ")");
                 p.conn.addmsg(m22);
                 m22.cleanup();
                 p.item.update_Inventory(-1, false);
-                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name);
+                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name
+                        + " (Tổng trong túi: " + Util.number_format(totalNow) + ")");
             } else {
                 Service.send_box_ThongBao_OK(p, "Không tìm thấy nguyên liệu #" + id);
             }
@@ -900,17 +904,17 @@ public class Service {
             ItemTemplate4 it_template = ItemTemplate4.get_it_by_id(id);
             if (it_template != null) {
                 if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(4, id) == 0)
-                        || ((p.item.total_item_bag_by_id(4, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
+                        || (((long) p.item.total_item_bag_by_id(4, id) + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
                     Service.send_box_ThongBao_OK(p, "Hành trang không đủ chỗ trống!");
                     return;
                 }
-                int rubyReq = it_template.ruby * value;
+                long rubyReq = (long) it_template.ruby * value;
                 if (rubyReq > 0) {
                     if (p.get_ngoc() < rubyReq) {
-                        Service.send_box_ThongBao_OK(p, "Không đủ " + rubyReq + " ruby");
+                        Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(rubyReq) + " ruby");
                         return;
                     }
-                    p.update_ngoc(-rubyReq);
+                    p.update_ngoc((int) -rubyReq);
                 } else {
                     long beriReq = (it_template.beri > 0 ? (long) it_template.beri : 50_000L) * value;
                     if (p.get_vang() < beriReq) {
@@ -921,12 +925,14 @@ public class Service {
                 }
                 p.update_money();
                 p.item.add_item_bag47(4, id, value);
+                int totalNow = p.item.total_item_bag_by_id(4, id);
                 Message m22 = new Message(-64);
-                m22.writer().writeUTF("Mua " + value);
+                m22.writer().writeUTF("Mua " + value + " (Có: " + Util.number_format(totalNow) + ")");
                 p.conn.addmsg(m22);
                 m22.cleanup();
                 p.item.update_Inventory(-1, false);
-                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name);
+                Service.send_box_ThongBao_OK(p, "Mua thành công " + value + " " + it_template.name
+                        + " (Tổng trong túi: " + Util.number_format(totalNow) + ")");
             } else {
                 Service.send_box_ThongBao_OK(p, "Không tìm thấy vật phẩm #" + id);
             }
@@ -1028,7 +1034,7 @@ public class Service {
             }
         } else if (cat == -1 && TypeShop == 111) {
             if ((p.item.able_bag() < 1 && p.item.total_item_bag_by_id(4, id) == 0)
-                    || ((p.item.total_item_bag_by_id(4, id)
+                    || (((long) p.item.total_item_bag_by_id(4, id)
                     + value) > DataTemplate.MAX_ITEM_IN_BAG)) {
                 Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                 return;
@@ -1037,96 +1043,97 @@ public class Service {
                 if (Rebuild_Item.ID_SELL[i] == id) {
                     ItemTemplate4 it_temp = ItemTemplate4.get_it_by_id(id);
                     if (it_temp != null) {
-                        int vang_req = it_temp.ruby * value;
-                        if (vang_req > 0) {
-                            if (p.get_ngoc() < vang_req) {
-                                Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " ruby");
+                        long rubyReq = (long) it_temp.ruby * value;
+                        long beriReq = 0;
+                        if (rubyReq > 0) {
+                            if (p.get_ngoc() < rubyReq) {
+                                Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(rubyReq) + " ruby");
                                 return;
                             }
-                            p.update_ngoc(-vang_req);
+                            p.update_ngoc((int) -rubyReq);
                         } else {
-                            vang_req = it_temp.beri * value;
-                            if (vang_req <= 0) {
+                            beriReq = (long) it_temp.beri * value;
+                            if (beriReq <= 0) {
                                 return;
                             }
-                            if (p.get_vang() < vang_req) {
-                                Service.send_box_ThongBao_OK(p, "Không đủ " + vang_req + " beri");
+                            if (p.get_vang() < beriReq) {
+                                Service.send_box_ThongBao_OK(p, "Không đủ " + Util.number_format(beriReq) + " beri");
                                 return;
                             }
-                            p.update_vang(-vang_req);
+                            p.update_vang(-beriReq);
                         }
                         ItemBag47 it = new ItemBag47();
                         switch (id) {
                             case 272: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        46) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 46) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 46;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             case 273: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        52) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 52) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 52;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             case 274: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        58) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 58) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 58;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             case 275: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        64) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 64) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 64;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             case 276: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        70) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 70) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 70;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             case 277: {
-                                if (p.item.total_item_bag_by_id(4,
-                                        76) >= DataTemplate.MAX_ITEM_IN_BAG) {
-                                    p.update_ngoc(vang_req);
+                                if (((long) p.item.total_item_bag_by_id(4, 76) + 100L * value) > DataTemplate.MAX_ITEM_IN_BAG) {
+                                    if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                                    else p.update_vang(beriReq);
                                     Service.send_box_ThongBao_OK(p, "Hành trang đầy!");
                                     return;
                                 }
                                 it.id = 76;
                                 it.category = 4;
-                                it.quant = (short) (100 * value);
+                                it.quant = 100 * value;
                                 break;
                             }
                             default: {
@@ -1138,13 +1145,15 @@ public class Service {
                         }
                         //
                         if (p.item.add_item_bag47(it.category, it.id, it.quant)) {
+                            int totalNow = p.item.total_item_bag_by_id(it.category, it.id);
                             Message m22 = new Message(-64);
-                            m22.writer().writeUTF("Mua " + value);
+                            m22.writer().writeUTF("Mua " + value + " (Có: " + Util.number_format(totalNow) + ")");
                             p.conn.addmsg(m22);
                             m22.cleanup();
                         } else {
                             Service.send_box_ThongBao_OK(p, "Không thể mua với số lượng này");
-                            p.update_ngoc(vang_req);
+                            if (rubyReq > 0) p.update_ngoc((int) rubyReq);
+                            else p.update_vang(beriReq);
                         }
                         p.item.update_Inventory(-1, false);
                         p.update_money();

@@ -484,7 +484,7 @@ public class Player {
                 ItemBag47 temp = new ItemBag47();
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
-                temp.quant = Short.parseShort(js2.get(2).toString());
+                temp.quant = Integer.parseInt(js2.get(2).toString());
                 if (temp.quant > 0 && !(temp.category == 4
                         && core.CustomContentService.isRemovedNewDevilFruit(temp.id))) {
                     item.bag47.add(temp);
@@ -497,7 +497,7 @@ public class Player {
                 ItemBag47 temp = new ItemBag47();
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
-                temp.quant = Short.parseShort(js2.get(2).toString());
+                temp.quant = Integer.parseInt(js2.get(2).toString());
                 if (temp.quant > 0 && !(temp.category == 4
                         && core.CustomContentService.isRemovedNewDevilFruit(temp.id))) {
                     item.box47.add(temp);
@@ -510,7 +510,7 @@ public class Player {
                 ItemBag47 temp = new ItemBag47();
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
-                temp.quant = Short.parseShort(js2.get(2).toString());
+                temp.quant = Integer.parseInt(js2.get(2).toString());
                 if (temp.quant > 0
                         && !(temp.category == 4
                                 && core.CustomContentService.isRemovedNewDevilFruit(temp.id))
@@ -525,7 +525,7 @@ public class Player {
                 ItemBag47 temp = new ItemBag47();
                 temp.category = Byte.parseByte(js2.get(0).toString());
                 temp.id = Short.parseShort(js2.get(1).toString());
-                temp.quant = Short.parseShort(js2.get(2).toString());
+                temp.quant = Integer.parseInt(js2.get(2).toString());
                 daHanhTrinh.add(temp);
             }
             js.clear();

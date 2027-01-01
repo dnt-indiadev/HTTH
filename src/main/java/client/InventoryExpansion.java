@@ -36,7 +36,7 @@ public final class InventoryExpansion {
             for (int i = 0; i < p.item.bag47.size(); i++) {
                 ItemBag47 hammer = p.item.bag47.get(i);
                 if (hammer.category != 4 || hammer.id != Item.BAG_HAMMER_ID || hammer.quant < 1) continue;
-                short oldQuantity = hammer.quant;
+                int oldQuantity = hammer.quant;
                 int oldCapacity = p.item.max_bag;
                 p.item.remove_item47(4, Item.BAG_HAMMER_ID, 1);
                 p.item.max_bag++;
