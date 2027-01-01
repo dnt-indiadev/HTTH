@@ -1,5 +1,6 @@
 package client;
 
+import java.io.File;
 import java.io.IOException;
 import activities.*;
 import core.*;
@@ -77,21 +78,27 @@ public class MessageHandler {
                 byte type = m.reader().readByte();
                 short id = m.reader().readShort();
                 if (conn.p != null && type == 0) {
-                    // System.out.println("request skill: " + id);
                     try {
-                        Message m2 = new Message(74);
+                        byte zoomLv = (conn.zoomlv == 0) ? 1 : conn.zoomlv;
+                        String dataPath = resolveSkillEffDataPath(zoomLv, id);
+                        String imgPath = resolveSkillEffImgPath(zoomLv, id);
+                        if (dataPath == null || imgPath == null) {
+                            break;
+                        }
+                        byte[] data1 = Util.loadfile(dataPath);
+                        byte[] data2 = Util.loadfile(imgPath);
+                        // Use opcode 76 (4-byte length header, handled by same getDataEff on client)
+                        // because x4/img/2.png (138 KB) overflows opcode 74's 2-byte length and crashes client.
+                        Message m2 = new Message(76);
                         m2.writer().writeByte(0);
                         m2.writer().writeShort(id);
-                        byte[] data1 = Util
-                                .loadfile("data/template/skill/x" + conn.zoomlv + "/data/" + id);
-                        byte[] data2 = Util.loadfile(
-                                "data/template/skill/x" + conn.zoomlv + "/img/" + id + ".png");
                         m2.writer().writeShort(data1.length);
                         m2.writer().write(data1);
                         m2.writer().write(data2);
                         conn.addmsg(m2);
                         m2.cleanup();
                     } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
                 break;
@@ -827,5 +834,38 @@ public class MessageHandler {
             Chat.send_chat(conn.p, "Tin đến", "Chào mừng bạn đến với Hải Tặc Tí Hon!\n" + "Gặp NPC Thần Buff tại Bãi biển / Làng Cối Xay Gió để nhận full buff hỗ trợ.", true);
             Chat.send_chat(conn.p, "Thông báo", "Chúc bạn chơi game vui vẻ!", true);
         }
+    }
+
+    /**
+     * Resolves DataSkillEff frame/layout data file.
+     * Prefer x3/x2/x1 over x4 because x1==x2==x3 are identical and x4 has swapped/missing data/4 & data/8.
+     */
+    private static String resolveSkillEffDataPath(byte zoomLv, short id) {
+        int[] order = new int[] {3, 2, 1, 4};
+        for (int z : order) {
+            String candidate = "data/template/skill/x" + z + "/data/" + id;
+            if (new File(candidate).exists()) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** Resolves DataSkillEff PNG sprite sheet with fallback zoomLv -> 3 -> 2 -> 1. */
+    private static String resolveSkillEffImgPath(byte zoomLv, short id) {
+        int start = Math.max(1, Math.min(4, zoomLv));
+        for (int z = start; z >= 1; z--) {
+            String candidate = "data/template/skill/x" + z + "/img/" + id + ".png";
+            if (new File(candidate).exists()) {
+                return candidate;
+            }
+        }
+        for (int z = start + 1; z <= 4; z++) {
+            String candidate = "data/template/skill/x" + z + "/img/" + id + ".png";
+            if (new File(candidate).exists()) {
+                return candidate;
+            }
+        }
+        return null;
     }
 }

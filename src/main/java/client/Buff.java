@@ -98,8 +98,9 @@ public class Buff {
                     m12.writer().writeShort(309);
                     m12.writer().writeShort(310);
                     for (int i = 0; i < p.map.players.size(); i++) {
-                        if (!p.map.players.get(i).equals(p)) {
-                            p.map.players.get(i).conn.addmsg(m12);
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot && p0.conn != null && !p0.equals(p)) {
+                            p0.conn.addmsg(m12);
                         }
                     }
                     m12.cleanup();
@@ -127,8 +128,9 @@ public class Buff {
                     m12.writer().writeShort(342);
                     m12.writer().writeShort(343);
                     for (int i = 0; i < p.map.players.size(); i++) {
-                        if (!p.map.players.get(i).equals(p)) {
-                            p.map.players.get(i).conn.addmsg(m12);
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot && p0.conn != null && !p0.equals(p)) {
+                            p0.conn.addmsg(m12);
                         }
                     }
                     m12.cleanup();
@@ -157,8 +159,9 @@ public class Buff {
                     m12.writer().writeShort(491);
                     m12.writer().writeShort(492);
                     for (int i = 0; i < p.map.players.size(); i++) {
-                        if (!p.map.players.get(i).equals(p)) {
-                            p.map.players.get(i).conn.addmsg(m12);
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot && p0.conn != null && !p0.equals(p)) {
+                            p0.conn.addmsg(m12);
                         }
                     }
                     m12.cleanup();
@@ -187,8 +190,9 @@ public class Buff {
                     m12.writer().writeShort(660);
                     m12.writer().writeShort(661);
                     for (int i = 0; i < p.map.players.size(); i++) {
-                        if (!p.map.players.get(i).equals(p)) {
-                            p.map.players.get(i).conn.addmsg(m12);
+                        Player p0 = p.map.players.get(i);
+                        if (p0 != null && !p0.isBot && p0.conn != null && !p0.equals(p)) {
+                            p0.conn.addmsg(m12);
                         }
                     }
                     m12.cleanup();

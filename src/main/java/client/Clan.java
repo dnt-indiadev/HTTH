@@ -210,8 +210,8 @@ public class Clan {
                                             + " beri băng để thực hiện nâng cấp");
                             return;
                         }
-                        if (p.clan.level >= 14 && p.clan.trungsinh >= 6) {
-                            Service.send_box_ThongBao_OK(p, "Có lỗi xảy ra");
+                        if (p.clan.level >= 15 && p.clan.trungsinh >= 8) {
+                            Service.send_box_ThongBao_OK(p, "Băng đã đạt cấp tối đa (Trùng sinh 8 Lv15)!");
                             return;
                         }
                         p.clan.update_ruby(-Clan.get_ngoc_upgrade(p.clan.level, p.clan.trungsinh));
@@ -249,6 +249,14 @@ public class Clan {
                                 }
                                 case 6: {
                                     p.clan.maxAttri = 50;
+                                    break;
+                                }
+                                case 7: {
+                                    p.clan.maxAttri = 55;
+                                    break;
+                                }
+                                case 8: {
+                                    p.clan.maxAttri = 60;
                                     break;
                                 }
                             }
