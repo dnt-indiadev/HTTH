@@ -13,7 +13,7 @@ public class SQL {
 	private final String pass;
 
 	public SQL() {
-		url = "jdbc:mysql://" + Manager.gI().mysql_host + ":3306/" + Manager.gI().mysql_database
+		url = "jdbc:mysql://" + Manager.gI().mysql_host + ":" + Manager.gI().mysql_port + "/" + Manager.gI().mysql_database
 				+ "?autoReconnect=true&useUnicode=yes&characterEncoding=UTF-8";
 		// System.out.println(url);
 		user = Manager.gI().mysql_user;

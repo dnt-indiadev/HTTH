@@ -28,6 +28,7 @@ public class Manager {
                     "Shop Trang Bị Đầu Bếp", "Shop Trang Bị Hoa Tiêu", "Shop Trang Bị Xạ Thủ"};
     public boolean debug;
     public String mysql_host;
+    public int mysql_port = 3306;
     public String mysql_database;
     public String mysql_user;
     public String mysql_pass;
@@ -859,6 +860,11 @@ public class Manager {
             this.mysql_host = configMap.get("mysql-host");
         } else {
             this.mysql_host = "127.0.0.1";
+        }
+        if (configMap.containsKey("mysql-port")) {
+            this.mysql_port = Integer.parseInt(configMap.get("mysql-port"));
+        } else {
+            this.mysql_port = 3306;
         }
         if (configMap.containsKey("mysql-user")) {
             this.mysql_user = configMap.get("mysql-user");
